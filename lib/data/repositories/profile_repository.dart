@@ -4,6 +4,7 @@ import 'package:uuid/uuid.dart';
 
 import '../../core/storage.dart';
 import '../models/profile.dart';
+import 'game_repository.dart';
 
 class ProfilesNotifier extends Notifier<List<Profile>> {
   Box get _box => Hive.box(Boxes.profiles);
@@ -11,10 +12,9 @@ class ProfilesNotifier extends Notifier<List<Profile>> {
   @override
   List<Profile> build() => _load();
 
-  List<Profile> _load() => _box.values
-      .map((raw) => Profile.fromMap(asStringMap(raw)))
-      .toList()
-    ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
+  List<Profile> _load() =>
+      _box.values.map((raw) => Profile.fromMap(asStringMap(raw))).toList()
+        ..sort((a, b) => a.createdAt.compareTo(b.createdAt));
 
   Future<Profile> add({required String name, required String avatar}) async {
     final profile = Profile(
@@ -35,6 +35,7 @@ class ProfilesNotifier extends Notifier<List<Profile>> {
 
   Future<void> remove(String id) async {
     await _box.delete(id);
+    await ref.read(gameRepositoryProvider).deleteProfileData(id);
     if (ref.read(currentProfileIdProvider) == id) {
       await ref.read(currentProfileIdProvider.notifier).select(null);
     }
@@ -42,8 +43,9 @@ class ProfilesNotifier extends Notifier<List<Profile>> {
   }
 }
 
-final profilesProvider =
-    NotifierProvider<ProfilesNotifier, List<Profile>>(ProfilesNotifier.new);
+final profilesProvider = NotifierProvider<ProfilesNotifier, List<Profile>>(
+  ProfilesNotifier.new,
+);
 
 /// 지금 사용 중인 아이 프로필 id (앱을 다시 켜도 유지).
 class CurrentProfileIdNotifier extends Notifier<String?> {
@@ -64,7 +66,8 @@ class CurrentProfileIdNotifier extends Notifier<String?> {
 
 final currentProfileIdProvider =
     NotifierProvider<CurrentProfileIdNotifier, String?>(
-        CurrentProfileIdNotifier.new);
+      CurrentProfileIdNotifier.new,
+    );
 
 final currentProfileProvider = Provider<Profile?>((ref) {
   final id = ref.watch(currentProfileIdProvider);

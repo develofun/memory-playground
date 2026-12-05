@@ -80,12 +80,15 @@ class _ParentGateDialogState extends State<_ParentGateDialog> {
             const SizedBox(height: 8),
             Text(
               _input.isEmpty ? ' ' : _input,
-              style: theme.textTheme.headlineMedium
-                  ?.copyWith(color: theme.colorScheme.primary),
+              style: theme.textTheme.headlineMedium?.copyWith(
+                color: theme.colorScheme.primary,
+              ),
             ),
             if (_wrong)
-              Text('다시 풀어주세요',
-                  style: TextStyle(color: theme.colorScheme.error)),
+              Text(
+                '다시 풀어주세요',
+                style: TextStyle(color: theme.colorScheme.error),
+              ),
             const SizedBox(height: 12),
             NumberPad(
               onDigit: _onDigit,

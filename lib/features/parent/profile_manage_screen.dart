@@ -39,11 +39,14 @@ class ProfileManageScreen extends ConsumerWidget {
                       tooltip: '고치기',
                       icon: const Icon(Icons.edit_outlined),
                       onPressed: () async {
-                        final draft =
-                            await showProfileEditor(context, initial: p);
+                        final draft = await showProfileEditor(
+                          context,
+                          initial: p,
+                        );
                         if (draft != null) {
                           await notifier.save(
-                              p.copyWith(name: draft.name, avatar: draft.avatar));
+                            p.copyWith(name: draft.name, avatar: draft.avatar),
+                          );
                         }
                       },
                     ),

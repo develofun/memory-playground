@@ -7,40 +7,50 @@ class NumberPad extends StatelessWidget {
     super.key,
     required this.onDigit,
     required this.onBackspace,
-    required this.onSubmit,
+    this.onSubmit,
+    this.showSubmit = true,
     this.buttonSize = 76,
   });
 
-  final ValueChanged<int> onDigit;
-  final VoidCallback onBackspace;
+  final ValueChanged<int>? onDigit;
+  final VoidCallback? onBackspace;
   final VoidCallback? onSubmit;
+
+  /// false면 ✓ 자리를 비운다 (자릿수가 차면 자동 채점하는 게임용).
+  final bool showSubmit;
   final double buttonSize;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     Widget key(Widget child, VoidCallback? onTap, {Color? color}) => Padding(
-          padding: const EdgeInsets.all(5),
-          child: SizedBox(
-            width: buttonSize,
-            height: buttonSize,
-            child: FilledButton.tonal(
-              style: FilledButton.styleFrom(
-                padding: EdgeInsets.zero,
-                backgroundColor: color,
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(18)),
-              ),
-              onPressed: onTap,
-              child: child,
+      padding: const EdgeInsets.all(5),
+      child: SizedBox(
+        width: buttonSize,
+        height: buttonSize,
+        child: FilledButton.tonal(
+          style: FilledButton.styleFrom(
+            padding: EdgeInsets.zero,
+            backgroundColor: color,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(18),
             ),
           ),
-        );
+          onPressed: onTap,
+          child: child,
+        ),
+      ),
+    );
 
     final digitStyle = TextStyle(
-        fontSize: buttonSize * 0.42, fontWeight: FontWeight.bold);
+      fontSize: buttonSize * 0.42,
+      fontWeight: FontWeight.bold,
+    );
 
-    Widget digit(int d) => key(Text('$d', style: digitStyle), () => onDigit(d));
+    Widget digit(int d) => key(
+      Text('$d', style: digitStyle),
+      onDigit == null ? null : () => onDigit!(d),
+    );
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -58,18 +68,27 @@ class NumberPad extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             key(
-                Icon(Icons.backspace_outlined,
-                    size: buttonSize * 0.38, semanticLabel: '지우기'),
-                onBackspace),
+              Icon(
+                Icons.backspace_outlined,
+                size: buttonSize * 0.38,
+                semanticLabel: '지우기',
+              ),
+              onBackspace,
+            ),
             digit(0),
-            key(
-              Icon(Icons.check_rounded,
+            if (!showSubmit)
+              SizedBox(width: buttonSize + 10, height: buttonSize + 10)
+            else
+              key(
+                Icon(
+                  Icons.check_rounded,
                   size: buttonSize * 0.45,
                   color: scheme.onPrimary,
-                  semanticLabel: '확인'),
-              onSubmit,
-              color: onSubmit == null ? null : scheme.primary,
-            ),
+                  semanticLabel: '확인',
+                ),
+                onSubmit,
+                color: onSubmit == null ? null : scheme.primary,
+              ),
           ],
         ),
       ],

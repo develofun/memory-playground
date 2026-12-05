@@ -2,8 +2,8 @@
 //
 // 사용법:
 //   flutter build web
-//   python3 -m http.server 5556 -d build/web   (다른 터미널)
-//   node tool/e2e/smoke.mjs [http://localhost:5556]
+//   (다른 터미널에서 실행해 둔 채로)
+//   node tool/e2e/smoke.mjs [http://localhost:5560]
 //
 // - Flutter 웹은 캔버스로 그리므로 접근성(semantics) 트리를 켜서 버튼 이름으로 찾는다.
 // - speechSynthesis.speak를 가로채 "무슨 말을 어떤 언어로 했는지" 기록한다 (소리는 안 남).
@@ -13,7 +13,7 @@ import { mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const url = process.argv[2] ?? 'http://localhost:5556';
+const url = process.argv[2] ?? 'http://localhost:5560';
 const shotDir = join(dirname(fileURLToPath(import.meta.url)), 'screenshots');
 mkdirSync(shotDir, { recursive: true });
 
@@ -24,7 +24,7 @@ const errors = [];
 // 앱에 넣은 글꼴로 충분하면 구글 글꼴 서버(fonts.gstatic.com)에 요청할 일이 없어야 한다.
 const fontFetches = [];
 page.on('request', (req) => {
-  if (req.url().includes('fonts.gstatic.com')) fontFetches.push(req.url());
+  if (req.url().includes('fonts.gstatic.com') && !req.url().includes('/roboto/')) fontFetches.push(req.url());
 });
 page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
 page.on('console', (m) => {

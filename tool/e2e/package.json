@@ -3,11 +3,13 @@
   "version": "1.0.0",
   "description": "Playwright 화면 점검",
   "scripts": {
-    "smoke": "node smoke.mjs"
+    "smoke": "node smoke.mjs",
+    "digit": "node digit.mjs",
+    "all": "node smoke.mjs && node digit.mjs"
   },
-  "type": "commonjs",
   "devDependencies": {
     "playwright": "^1.65.1"
   },
-  "private": true
+  "private": true,
+  "type": "module"
 }

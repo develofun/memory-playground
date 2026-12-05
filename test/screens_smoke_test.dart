@@ -6,9 +6,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive_ce/hive_ce.dart';
 import 'package:memory_playground/app.dart';
 import 'package:memory_playground/core/storage.dart';
+import 'package:memory_playground/core/tts_service.dart';
 import 'package:memory_playground/data/repositories/profile_repository.dart';
+import 'package:memory_playground/features/games/digit_backward/digit_backward_screen.dart';
 import 'package:memory_playground/features/home/home_screen.dart';
 import 'package:memory_playground/features/profile/profile_select_screen.dart';
+
+import 'helpers/fake_tts.dart';
 
 /// 실제 앱 테마로 각 화면을 그려서 렌더링 오류(예: 테마 assert)를 잡는다.
 void main() {
@@ -19,12 +23,18 @@ void main() {
     Hive.init(tempDir.path);
     await Hive.openBox(Boxes.profiles);
     await Hive.openBox(Boxes.settings);
+    await Hive.openBox(Boxes.levels);
+    await Hive.openBox(Boxes.sessions);
   });
 
   tearDown(() async {
     await Hive.deleteFromDisk();
     await tempDir.delete(recursive: true);
   });
+
+  ProviderContainer makeContainer() => ProviderContainer(
+    overrides: [ttsServiceProvider.overrideWithValue(FakeTts())],
+  );
 
   Widget wrap(Widget child, ProviderContainer container) =>
       UncontrolledProviderScope(
@@ -33,7 +43,7 @@ void main() {
       );
 
   testWidgets('프로필 선택 화면 (빈 상태)', (tester) async {
-    final container = ProviderContainer();
+    final container = makeContainer();
     addTearDown(container.dispose);
     await tester.pumpWidget(wrap(const ProfileSelectScreen(), container));
     expect(tester.takeException(), isNull);
@@ -41,15 +51,37 @@ void main() {
   });
 
   testWidgets('홈 화면', (tester) async {
-    final container = ProviderContainer();
+    final container = makeContainer();
     addTearDown(container.dispose);
-    final profile = await tester.runAsync(() => container
-        .read(profilesProvider.notifier)
-        .add(name: '테스트', avatar: '🐶'));
-    await tester.runAsync(() =>
-        container.read(currentProfileIdProvider.notifier).select(profile!.id));
+    final profile = await tester.runAsync(
+      () => container
+          .read(profilesProvider.notifier)
+          .add(name: '테스트', avatar: '🐶'),
+    );
+    await tester.runAsync(
+      () =>
+          container.read(currentProfileIdProvider.notifier).select(profile!.id),
+    );
     await tester.pumpWidget(wrap(const HomeScreen(), container));
     expect(tester.takeException(), isNull);
     expect(find.text('오늘의 코스'), findsOneWidget);
+  });
+
+  testWidgets('숫자 거꾸로 첫 화면 (처음 하는 아이 → 연습 안내)', (tester) async {
+    final container = makeContainer();
+    addTearDown(container.dispose);
+    final profile = await tester.runAsync(
+      () => container
+          .read(profilesProvider.notifier)
+          .add(name: '테스트', avatar: '🐶'),
+    );
+    await tester.runAsync(
+      () =>
+          container.read(currentProfileIdProvider.notifier).select(profile!.id),
+    );
+    await tester.pumpWidget(wrap(const DigitBackwardScreen(), container));
+    expect(tester.takeException(), isNull);
+    expect(find.text('시작!'), findsOneWidget);
+    expect(find.textContaining('3번 연습'), findsOneWidget);
   });
 }

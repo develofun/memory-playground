@@ -28,8 +28,9 @@ class _ProfileEditorDialog extends StatefulWidget {
 }
 
 class _ProfileEditorDialogState extends State<_ProfileEditorDialog> {
-  late final _nameController =
-      TextEditingController(text: widget.initial?.name ?? '');
+  late final _nameController = TextEditingController(
+    text: widget.initial?.name ?? '',
+  );
   late String _avatar = widget.initial?.avatar ?? Profile.avatars.first;
 
   @override
@@ -100,8 +101,9 @@ class _ProfileEditorDialogState extends State<_ProfileEditorDialog> {
         ),
         FilledButton(
           onPressed: _valid
-              ? () => Navigator.of(context)
-                  .pop(ProfileDraft(_nameController.text.trim(), _avatar))
+              ? () => Navigator.of(
+                  context,
+                ).pop(ProfileDraft(_nameController.text.trim(), _avatar))
               : null,
           child: const Text('저장'),
         ),

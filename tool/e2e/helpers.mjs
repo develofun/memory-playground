@@ -1,0 +1,89 @@
+// E2E 공통 도구: 브라우저 실행, 접근성 트리 켜기, TTS 기록, 스크린샷, 프로필 만들기.
+import { chromium } from 'playwright';
+import { mkdirSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+export const DEFAULT_URL = 'http://localhost:5560';
+
+export async function launch(name, url = process.argv[2] ?? DEFAULT_URL) {
+  const shotDir = join(dirname(fileURLToPath(import.meta.url)), 'screenshots', name);
+  mkdirSync(shotDir, { recursive: true });
+
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 800, height: 1000 } });
+
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(`console: ${m.text()}`);
+  });
+  // 앱에 넣은 글꼴로 충분하면 구글 글꼴 서버에 한글·이모지를 요청할 일이 없어야 한다.
+  const fontFetches = [];
+  page.on('request', (req) => {
+    const u = req.url();
+    if (u.includes('fonts.gstatic.com') && !u.includes('/roboto/')) fontFetches.push(u);
+  });
+
+  // speechSynthesis를 가로채 '무엇을 어떤 언어로 말했는지' 기록 (소리는 안 남, 바로 끝남)
+  await page.addInitScript(() => {
+    window.__tts = [];
+    window.speechSynthesis.speak = (u) => {
+      window.__tts.push({ text: u.text, lang: u.lang });
+      setTimeout(() => {
+        u.dispatchEvent(new Event('start'));
+        u.dispatchEvent(new Event('end'));
+      }, 30);
+    };
+    window.speechSynthesis.cancel = () => {};
+  });
+
+  let step = 0;
+  const shot = async (label) => {
+    step += 1;
+    const file = join(shotDir, `${String(step).padStart(2, '0')}-${label}.png`);
+    await page.waitForTimeout(400);
+    await page.screenshot({ path: file });
+    console.log(`📸 ${file}`);
+  };
+  /** 지금까지 기록된 발화를 꺼내고 비운다. */
+  const tts = () => page.evaluate(() => window.__tts.splice(0));
+  const button = (name, exact = false) =>
+    page.getByRole('button', { name, exact }).first();
+  const hasText = async (text) => (await page.getByText(text).count()) > 0;
+
+  await page.goto(url);
+  await page.waitForSelector('flt-semantics-placeholder', { state: 'attached', timeout: 30000 });
+  await page.evaluate(() => document.querySelector('flt-semantics-placeholder').click());
+  await page.waitForTimeout(800);
+
+  const finish = async () => {
+    await browser.close();
+    if (fontFetches.length) {
+      console.log(`⚠️ 외부 글꼴 요청 ${fontFetches.length}건:\n  ` + fontFetches.join('\n  '));
+    }
+    if (errors.length) {
+      console.log('❌ 브라우저 오류:\n  ' + errors.join('\n  '));
+      process.exit(1);
+    }
+    console.log('✅ 완료 (브라우저 오류 없음)');
+  };
+
+  return { page, shot, tts, button, hasText, finish };
+}
+
+/** 첫 화면에서 프로필을 만들고 홈으로 간다. */
+export async function createProfile({ page, button }, name = '테스트') {
+  await button('친구 만들기').waitFor({ timeout: 15000 });
+  await button('친구 만들기').click();
+  const nameBox = page.getByRole('textbox').first();
+  await nameBox.waitFor();
+  await nameBox.fill(name);
+  await button('저장').click();
+  await button('오늘의 코스').waitFor({ timeout: 10000 });
+}
+
+export function assert(cond, message) {
+  if (!cond) throw new Error(`검증 실패: ${message}`);
+  console.log(`✔ ${message}`);
+}

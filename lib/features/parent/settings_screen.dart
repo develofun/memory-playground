@@ -37,10 +37,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final theme = Theme.of(context);
 
     String voiceStatus(TtsLang lang) => switch (_available?[lang]) {
-          null => '확인 중…',
-          true => '✅ 사용 가능',
-          false => '⚠️ 음성이 없어요 (기기 설정 → 텍스트 음성 변환에서 설치)',
-        };
+      null => '확인 중…',
+      true => '✅ 사용 가능',
+      false => '⚠️ 음성이 없어요 (기기 설정 → 텍스트 음성 변환에서 설치)',
+    };
 
     return Scaffold(
       appBar: AppBar(title: const Text('소리 설정')),
@@ -67,9 +67,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               title: const Text('한국어 음성'),
               subtitle: Text(voiceStatus(TtsLang.ko)),
               trailing: FilledButton.tonal(
-                onPressed: () => tts.speakSequence(
-                  ['숫자를 잘 들어 보세요.', '3', '7', '2'],
-                ),
+                onPressed: () =>
+                    tts.speakSequence(['숫자를 잘 들어 보세요.', '3', '7', '2']),
                 child: const Text('들어보기'),
               ),
             ),
@@ -78,10 +77,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               title: const Text('영어 음성'),
               subtitle: Text(voiceStatus(TtsLang.en)),
               trailing: FilledButton.tonal(
-                onPressed: () => tts.speakSequence(
-                  ['apple', "I'm hungry."],
-                  lang: TtsLang.en,
-                ),
+                onPressed: () => tts.speakSequence([
+                  'apple',
+                  "I'm hungry.",
+                ], lang: TtsLang.en),
                 child: const Text('들어보기'),
               ),
             ),

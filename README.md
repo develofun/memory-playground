@@ -28,10 +28,13 @@ flutter test                   # 단위 테스트
 - Android 빌드: Android Studio에 포함된 JDK 17 이상
 
 ## 개발 도구
-- **화면 점검 (Playwright)**: 웹 빌드를 띄우고 화면 흐름·음성 호출·글꼴 로딩을 자동 확인
+- **로컬 웹 확인**: `tool/serve_web.sh` → http://localhost:5560
+  오프라인 캐시(서비스 워커) 없이 빌드하고 캐시 금지 헤더로 띄웁니다.
+  기본 `flutter build web` 결과를 띄우면 새로 빌드해도 브라우저에 예전 화면이 남을 수 있습니다.
+- **화면 점검 (Playwright)**: 위 서버를 띄운 채로 화면 흐름·음성 호출·글꼴 로딩을 자동 확인
   ```bash
-  flutter build web && python3 -m http.server 5556 -d build/web &
-  cd tool/e2e && npm install && npx playwright install chromium && npm run smoke
+  cd tool/e2e && npm install && npx playwright install chromium
+  npm run all      # smoke(1단계) + digit(숫자 거꾸로)
   ```
   스크린샷은 `tool/e2e/screenshots/`에 저장됩니다.
 - **글꼴 다시 만들기**: `tool/fonts/build_fonts.py` (fonttools 필요). 웹에서 한글·이모지가 □로

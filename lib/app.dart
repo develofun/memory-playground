@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'data/repositories/profile_repository.dart';
+import 'features/games/digit_backward/digit_backward_screen.dart';
 import 'features/home/home_screen.dart';
 import 'features/parent/parent_home_screen.dart';
 import 'features/parent/profile_manage_screen.dart';
@@ -23,21 +24,27 @@ final routerProvider = Provider<GoRouter>((ref) {
       final hasProfile = ref.read(currentProfileProvider) != null;
       final loc = state.matchedLocation;
       // 프로필이 없으면 아이용 화면 대신 프로필 선택으로
-      if (!hasProfile && loc == '/home') return '/';
+      if (!hasProfile && (loc == '/home' || loc.startsWith('/game'))) {
+        return '/';
+      }
       return null;
     },
     routes: [
       GoRoute(path: '/', builder: (_, _) => const ProfileSelectScreen()),
       GoRoute(path: '/home', builder: (_, _) => const HomeScreen()),
       GoRoute(
+        path: '/game/digit_backward',
+        builder: (_, _) => const DigitBackwardScreen(),
+      ),
+      GoRoute(
         path: '/parent',
         builder: (_, _) => const ParentHomeScreen(),
         routes: [
           GoRoute(
-              path: 'profiles',
-              builder: (_, _) => const ProfileManageScreen()),
-          GoRoute(
-              path: 'settings', builder: (_, _) => const SettingsScreen()),
+            path: 'profiles',
+            builder: (_, _) => const ProfileManageScreen(),
+          ),
+          GoRoute(path: 'settings', builder: (_, _) => const SettingsScreen()),
         ],
       ),
     ],
@@ -67,8 +74,9 @@ ThemeData buildAppTheme() {
     fontFamily: 'Jua',
     // Jua에 없는 한글은 NotoSansKRFill로, 이모지는 웹에서만 앱에 넣은 글꼴로 그린다.
     // (안드로이드는 기기 기본 이모지가 더 안정적이라 시스템 글꼴을 쓴다)
-    fontFamilyFallback:
-        kIsWeb ? const ['NotoSansKRFill', 'NotoEmoji'] : const ['NotoSansKRFill'],
+    fontFamilyFallback: kIsWeb
+        ? const ['NotoSansKRFill', 'NotoEmoji']
+        : const ['NotoSansKRFill'],
   );
   // ThemeData.textTheme에는 fontSize가 비어 있어서 바로 배율을 곱할 수 없다.
   // Material 3 글자 크기(englishLike2021)를 먼저 채운 뒤 1.1배로 키운다.
@@ -82,8 +90,7 @@ ThemeData buildAppTheme() {
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         minimumSize: const Size(64, 56),
-        shape:
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       ),
     ),
   );

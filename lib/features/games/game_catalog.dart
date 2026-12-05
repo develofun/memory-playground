@@ -26,6 +26,7 @@ const gameCatalog = [
     emoji: '🔢',
     subtitle: '듣고 거꾸로 누르기',
     color: Color(0xFF4F8EF7),
+    route: '/game/digit_backward',
   ),
   GameInfo(
     id: 'market',

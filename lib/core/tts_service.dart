@@ -20,7 +20,8 @@ class TtsService {
   TtsService(this._rateMultiplier);
 
   final double Function() _rateMultiplier;
-  final FlutterTts _tts = FlutterTts();
+  // 실제로 말할 때 처음 만든다 (테스트에서는 FakeTts로 대체되어 생성되지 않음).
+  late final FlutterTts _tts = FlutterTts();
   bool _initialized = false;
   int _generation = 0;
 
@@ -49,17 +50,20 @@ class TtsService {
   }
 
   /// 항목을 하나씩 [gap] 간격으로 읽는다. 중간에 [stop]되면 false.
+  /// [onItem]은 각 항목을 읽기 시작할 때 순번과 함께 불린다 (화면 표시용).
   Future<bool> speakSequence(
     List<String> items, {
     TtsLang lang = TtsLang.ko,
     Duration gap = const Duration(milliseconds: 600),
+    void Function(int index)? onItem,
   }) async {
     final gen = ++_generation;
     await _tts.stop();
     await _prepare(lang);
-    for (final item in items) {
+    for (var i = 0; i < items.length; i++) {
       if (gen != _generation) return false;
-      await _tts.speak(item);
+      onItem?.call(i);
+      await _tts.speak(items[i]);
       if (gen != _generation) return false;
       await Future<void>.delayed(gap);
     }

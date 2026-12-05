@@ -63,6 +63,20 @@ def subset_font(font: TTFont, unicodes: list[int], layout: bool) -> TTFont:
     return font
 
 
+def map_variation_selectors(font: TTFont) -> None:
+    """이모지 표시 선택자(U+FE0F, U+FE0E)를 폭 0인 ZWJ 글리프에 연결한다.
+
+    ✏️ ⬅️ ❤️ 처럼 FE0F가 붙은 이모지가 나오면, 어느 글꼴에도 FE0F가 없을 때
+    Flutter 웹이 구글 서버에서 이모지 글꼴을 따로 내려받는다(□ 깜빡임 원인).
+    """
+    cmap = font.getBestCmap()
+    zwj_glyph = cmap[0x200D]
+    for table in font["cmap"].tables:
+        if table.isUnicode():
+            for vs in (0xFE0F, 0xFE0E):
+                table.cmap[vs] = zwj_glyph
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
 
@@ -92,9 +106,9 @@ def main() -> None:
     emoji = TTFont(fetch("Noto-COLRv1-noflags.ttf"))
     skin_tones = r(0x1F3FB, 0x1F3FF)
     singles = [c for c in emoji.getBestCmap() if c > 0x2000 and c not in skin_tones]
-    subset_font(emoji, singles + [0xFE0F, 0x200D, 0x20E3], layout=True).save(
-        OUT / "NotoEmoji.ttf"
-    )
+    subset_font(emoji, singles + [0xFE0F, 0x200D, 0x20E3], layout=True)
+    map_variation_selectors(emoji)
+    emoji.save(OUT / "NotoEmoji.ttf")
 
     # 4) 라이선스
     licenses = {

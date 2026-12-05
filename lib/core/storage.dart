@@ -4,6 +4,8 @@ import 'package:hive_ce_flutter/hive_ce_flutter.dart';
 class Boxes {
   static const profiles = 'profiles';
   static const settings = 'settings';
+  static const levels = 'levels';
+  static const sessions = 'sessions';
 }
 
 /// 설정 box의 키 모음.
@@ -17,6 +19,8 @@ Future<void> initStorage() async {
   await Future.wait([
     Hive.openBox(Boxes.profiles),
     Hive.openBox(Boxes.settings),
+    Hive.openBox(Boxes.levels),
+    Hive.openBox(Boxes.sessions),
   ]);
 }
 

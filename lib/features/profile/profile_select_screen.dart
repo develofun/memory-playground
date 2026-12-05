@@ -10,8 +10,11 @@ import '../../shared/widgets/profile_editor_dialog.dart';
 class ProfileSelectScreen extends ConsumerWidget {
   const ProfileSelectScreen({super.key});
 
-  Future<void> _createProfile(BuildContext context, WidgetRef ref,
-      {required bool needsGate}) async {
+  Future<void> _createProfile(
+    BuildContext context,
+    WidgetRef ref, {
+    required bool needsGate,
+  }) async {
     if (needsGate && !await showParentGate(context)) return;
     if (!context.mounted) return;
     final draft = await showProfileEditor(context);
@@ -49,7 +52,9 @@ class ProfileSelectScreen extends ConsumerWidget {
                         child: FilledButton.icon(
                           style: FilledButton.styleFrom(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 32, vertical: 20),
+                              horizontal: 32,
+                              vertical: 20,
+                            ),
                             textStyle: theme.textTheme.titleLarge,
                           ),
                           onPressed: () =>
@@ -113,9 +118,11 @@ class _ProfileCard extends StatelessWidget {
           children: [
             Text(emoji, style: const TextStyle(fontSize: 56)),
             const SizedBox(height: 8),
-            Text(label,
-                style: Theme.of(context).textTheme.titleMedium,
-                overflow: TextOverflow.ellipsis),
+            Text(
+              label,
+              style: Theme.of(context).textTheme.titleMedium,
+              overflow: TextOverflow.ellipsis,
+            ),
           ],
         ),
       ),

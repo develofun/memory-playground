@@ -17,5 +17,6 @@ class SpeechRateNotifier extends Notifier<double> {
   }
 }
 
-final speechRateProvider =
-    NotifierProvider<SpeechRateNotifier, double>(SpeechRateNotifier.new);
+final speechRateProvider = NotifierProvider<SpeechRateNotifier, double>(
+  SpeechRateNotifier.new,
+);
