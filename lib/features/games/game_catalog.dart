@@ -50,5 +50,6 @@ const gameCatalog = [
     emoji: '🔤',
     subtitle: '듣고 그림 고르기',
     color: Color(0xFFB667F1),
+    route: '/game/english',
   ),
 ];

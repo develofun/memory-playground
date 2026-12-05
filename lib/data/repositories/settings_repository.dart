@@ -17,6 +17,23 @@ class SpeechRateNotifier extends Notifier<double> {
   }
 }
 
+/// 하루 새 영어 단어 수 (1 ~ 5, 기본 3).
+class NewWordsPerDayNotifier extends Notifier<int> {
+  Box get _box => Hive.box(Boxes.settings);
+
+  @override
+  int build() => _box.get(SettingKeys.newWordsPerDay, defaultValue: 3) as int;
+
+  Future<void> set(int value) async {
+    state = value.clamp(1, 5);
+    await _box.put(SettingKeys.newWordsPerDay, state);
+  }
+}
+
+final newWordsPerDayProvider = NotifierProvider<NewWordsPerDayNotifier, int>(
+  NewWordsPerDayNotifier.new,
+);
+
 final speechRateProvider = NotifierProvider<SpeechRateNotifier, double>(
   SpeechRateNotifier.new,
 );

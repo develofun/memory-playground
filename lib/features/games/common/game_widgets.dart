@@ -9,11 +9,7 @@ import '../../../shared/widgets/page_frame.dart';
 class Cheers {
   static const _correct = ['딩동댕!', '잘했어!', '최고야!', '기억력 짱!', '와, 정확해!'];
   // 모든 게임에 어울리는 말만 (특정 게임 전용 표현은 넣지 않는다)
-  static const _retry = [
-    '괜찮아, 다시 해 보자!',
-    '기억이 잠깐 숨었네!',
-    '아깝다! 다음엔 잡을 수 있어!',
-  ];
+  static const _retry = ['괜찮아, 다시 해 보자!', '기억이 잠깐 숨었네!', '아깝다! 다음엔 잡을 수 있어!'];
   static final _random = Random();
 
   static String correct() => _correct[_random.nextInt(_correct.length)];

@@ -34,7 +34,7 @@ flutter test                   # 단위 테스트
 - **화면 점검 (Playwright)**: 위 서버를 띄운 채로 화면 흐름·음성 호출·글꼴 로딩을 자동 확인
   ```bash
   cd tool/e2e && npm install && npx playwright install chromium
-  npm run all      # smoke(1단계) + digit · market · instruction(게임별 자동 플레이)
+  npm run all      # smoke(1단계) + digit · market · instruction · english(게임별 자동 플레이)
   ```
   스크린샷은 `tool/e2e/screenshots/`에 저장됩니다.
 - **글꼴 다시 만들기**: `tool/fonts/build_fonts.py` (fonttools 필요). 웹에서 한글·이모지가 □로

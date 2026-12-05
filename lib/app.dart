@@ -5,12 +5,14 @@ import 'package:go_router/go_router.dart';
 
 import 'data/repositories/profile_repository.dart';
 import 'features/games/digit_backward/digit_backward_screen.dart';
+import 'features/games/english/english_screen.dart';
 import 'features/games/instruction/instruction_screen.dart';
 import 'features/games/market/market_screen.dart';
 import 'features/home/home_screen.dart';
 import 'features/parent/parent_home_screen.dart';
 import 'features/parent/profile_manage_screen.dart';
 import 'features/parent/settings_screen.dart';
+import 'features/parent/words_screen.dart';
 import 'features/profile/profile_select_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -43,6 +45,7 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/game/instruction',
         builder: (_, _) => const InstructionScreen(),
       ),
+      GoRoute(path: '/game/english', builder: (_, _) => const EnglishScreen()),
       GoRoute(
         path: '/parent',
         builder: (_, _) => const ParentHomeScreen(),
@@ -52,6 +55,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             builder: (_, _) => const ProfileManageScreen(),
           ),
           GoRoute(path: 'settings', builder: (_, _) => const SettingsScreen()),
+          GoRoute(path: 'words', builder: (_, _) => const WordsScreen()),
         ],
       ),
     ],

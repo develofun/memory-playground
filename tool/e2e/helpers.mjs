@@ -6,7 +6,11 @@ import { fileURLToPath } from 'node:url';
 
 export const DEFAULT_URL = 'http://localhost:5560';
 
-export async function launch(name, url = process.argv[2] ?? DEFAULT_URL) {
+/**
+ * @param {string} name 스크린샷 폴더 이름
+ * @param {{ time?: Date }} [opts] time: 앱이 보는 현재 시각 고정 (날짜가 중요한 복습 테스트용)
+ */
+export async function launch(name, opts = {}, url = process.argv[2] ?? DEFAULT_URL) {
   const shotDir = join(dirname(fileURLToPath(import.meta.url)), 'screenshots', name);
   mkdirSync(shotDir, { recursive: true });
 
@@ -52,10 +56,9 @@ export async function launch(name, url = process.argv[2] ?? DEFAULT_URL) {
     page.getByRole('button', { name, exact }).first();
   const hasText = async (text) => (await page.getByText(text).count()) > 0;
 
+  if (opts.time) await page.clock.setFixedTime(opts.time);
   await page.goto(url);
-  await page.waitForSelector('flt-semantics-placeholder', { state: 'attached', timeout: 30000 });
-  await page.evaluate(() => document.querySelector('flt-semantics-placeholder').click());
-  await page.waitForTimeout(800);
+  await enableSemantics(page);
 
   const finish = async () => {
     await browser.close();
@@ -70,6 +73,31 @@ export async function launch(name, url = process.argv[2] ?? DEFAULT_URL) {
   };
 
   return { page, shot, tts, button, hasText, finish };
+}
+
+/** Flutter 접근성 트리를 켠다 (페이지를 새로 불러올 때마다 필요). */
+export async function enableSemantics(page) {
+  await page.waitForSelector('flt-semantics-placeholder', { state: 'attached', timeout: 30000 });
+  await page.evaluate(() => document.querySelector('flt-semantics-placeholder').click());
+  await page.waitForTimeout(800);
+}
+
+/** 홈에서 🔒 → 곱셈 문제를 풀고 부모 메뉴로 들어간다. */
+export async function openParentMenu({ page, button }) {
+  await button('부모님 메뉴').click();
+  await page.waitForTimeout(500);
+  const q = await page.evaluate(() => {
+    for (const el of document.querySelectorAll('flt-semantics, [aria-label]')) {
+      const t = (el.getAttribute('aria-label') ?? '') + ' ' + (el.textContent ?? '');
+      const m = t.match(/(\d+)\s*×\s*(\d+)/);
+      if (m) return [Number(m[1]), Number(m[2])];
+    }
+    return null;
+  });
+  if (!q) throw new Error('곱셈 문제를 찾지 못함');
+  for (const d of String(q[0] * q[1])) await button(d, true).click();
+  await button('확인').click();
+  await button('소리 설정').waitFor({ timeout: 10000 });
 }
 
 /** 첫 화면에서 프로필을 만들고 홈으로 간다. */

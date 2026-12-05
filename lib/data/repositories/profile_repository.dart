@@ -5,6 +5,7 @@ import 'package:uuid/uuid.dart';
 import '../../core/storage.dart';
 import '../models/profile.dart';
 import 'game_repository.dart';
+import 'word_repository.dart';
 
 class ProfilesNotifier extends Notifier<List<Profile>> {
   Box get _box => Hive.box(Boxes.profiles);
@@ -36,6 +37,7 @@ class ProfilesNotifier extends Notifier<List<Profile>> {
   Future<void> remove(String id) async {
     await _box.delete(id);
     await ref.read(gameRepositoryProvider).deleteProfileData(id);
+    await ref.read(wordProgressRepositoryProvider).deleteProfile(id);
     if (ref.read(currentProfileIdProvider) == id) {
       await ref.read(currentProfileIdProvider.notifier).select(null);
     }

@@ -6,12 +6,16 @@ class Boxes {
   static const settings = 'settings';
   static const levels = 'levels';
   static const sessions = 'sessions';
+  static const words = 'words';
+  static const wordProgress = 'wordProgress';
 }
 
 /// 설정 box의 키 모음.
 class SettingKeys {
   static const currentProfileId = 'currentProfileId';
   static const speechRate = 'speechRate';
+  static const newWordsPerDay = 'newWordsPerDay';
+  static const hiddenWords = 'hiddenWords';
 }
 
 Future<void> initStorage() async {
@@ -21,6 +25,8 @@ Future<void> initStorage() async {
     Hive.openBox(Boxes.settings),
     Hive.openBox(Boxes.levels),
     Hive.openBox(Boxes.sessions),
+    Hive.openBox(Boxes.words),
+    Hive.openBox(Boxes.wordProgress),
   ]);
 }
 

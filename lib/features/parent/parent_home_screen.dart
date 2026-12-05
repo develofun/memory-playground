@@ -39,8 +39,8 @@ class ParentHomeScreen extends StatelessWidget {
             ListTile(
               leading: const Icon(Icons.translate),
               title: const Text('영어 단어 관리'),
-              subtitle: const Text('준비 중'),
-              onTap: comingSoon,
+              subtitle: const Text('하루 새 단어 수, 학원 단어 추가, 기본 단어 켜고 끄기'),
+              onTap: () => context.push('/parent/words'),
             ),
             ListTile(
               leading: const Icon(Icons.style_outlined),
