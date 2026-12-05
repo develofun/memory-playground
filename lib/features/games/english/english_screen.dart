@@ -12,20 +12,26 @@ import '../../../data/repositories/game_repository.dart';
 import '../../../data/repositories/profile_repository.dart';
 import '../../../data/repositories/settings_repository.dart';
 import '../../../data/repositories/word_repository.dart';
+import '../../../data/seed/items_seed.dart';
 import '../common/game_widgets.dart';
+import '../common/rewards_ui.dart';
 import 'english_logic.dart';
 
 enum _Phase { intro, learn, quiz, result }
 
 /// 영어 단어: 새 단어 카드로 익히고, 소리를 듣고 그림을 고르는 퀴즈로 복습.
 class EnglishScreen extends ConsumerStatefulWidget {
-  const EnglishScreen({super.key});
+  const EnglishScreen({super.key, this.course});
+
+  /// 오늘의 코스 안에서 실행될 때만 있음.
+  final CourseHooks? course;
 
   @override
   ConsumerState<EnglishScreen> createState() => _EnglishScreenState();
 }
 
 class _EnglishScreenState extends ConsumerState<EnglishScreen> {
+  Item? _reward; // 이번 판에서 받은 스티커
   late final Profile _profile;
   late final GameRepository _repo;
   late final WordProgressRepository _progressRepo;
@@ -188,9 +194,18 @@ class _EnglishScreenState extends ConsumerState<EnglishScreen> {
   Future<void> _finish() async {
     final session = _session!;
     await _repo.saveRecord(session.toRecord(profileId: _profile.id));
+    _reward = await awardStarsSticker(
+      ref,
+      profileId: _profile.id,
+      stars: session.stars,
+      course: widget.course,
+    );
     if (!mounted) return;
     setState(() => _phase = _Phase.result);
-    _tts.speak('별 ${session.stars}개! ${_headline()}');
+    _tts.speak(
+      '별 ${session.stars}개! ${_headline()}'
+      '${_reward == null ? '' : ' 새 스티커, ${_reward!.name}!'}',
+    );
   }
 
   void _backToIntro() {
@@ -238,8 +253,8 @@ class _EnglishScreenState extends ConsumerState<EnglishScreen> {
       );
     }
     return GameScaffold(
-      title: '🔤 영어 단어',
-      inGame: inGame,
+      title: widget.course?.title('🔤 영어 단어') ?? '🔤 영어 단어',
+      inGame: inGame || widget.course != null, // 코스 중엔 설명 화면에서도 나가기 확인
       onExitRequested: _onExitRequested,
       top: top,
       child: _buildPhase(context),
@@ -446,6 +461,8 @@ class _EnglishScreenState extends ConsumerState<EnglishScreen> {
       ],
       onRetry: _backToIntro,
       onHome: () => context.go('/home'),
+      reward: _reward == null ? null : StickerRewardBanner(sticker: _reward!),
+      next: widget.course?.onNext,
     );
   }
 }

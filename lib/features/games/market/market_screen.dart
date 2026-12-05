@@ -9,19 +9,24 @@ import '../../../data/repositories/game_repository.dart';
 import '../../../data/repositories/profile_repository.dart';
 import '../../../data/seed/items_seed.dart';
 import '../common/game_widgets.dart';
+import '../common/rewards_ui.dart';
 import 'market_logic.dart';
 
 enum _Phase { intro, listening, input, feedback, result }
 
 /// 시장에 가면: 하나씩 늘어나는 물건 줄을 순서대로 기억하기.
 class MarketScreen extends ConsumerStatefulWidget {
-  const MarketScreen({super.key});
+  const MarketScreen({super.key, this.course});
+
+  /// 오늘의 코스 안에서 실행될 때만 있음.
+  final CourseHooks? course;
 
   @override
   ConsumerState<MarketScreen> createState() => _MarketScreenState();
 }
 
 class _MarketScreenState extends ConsumerState<MarketScreen> {
+  Item? _reward; // 이번 판에서 받은 스티커
   late final Profile _profile;
   late final GameRepository _repo;
   late final TtsService _tts;
@@ -46,6 +51,7 @@ class _MarketScreenState extends ConsumerState<MarketScreen> {
   }
 
   MarketSession _newSession() => MarketSession(
+    maxRounds: widget.course == null ? null : MarketConfig.courseMaxRounds,
     startLength: _repo
         .loadLevel(
           _profile.id,
@@ -134,9 +140,18 @@ class _MarketScreenState extends ConsumerState<MarketScreen> {
 
   Future<void> _finish() async {
     await _save();
+    _reward = await awardStarsSticker(
+      ref,
+      profileId: _profile.id,
+      stars: _session.stars,
+      course: widget.course,
+    );
     if (!mounted) return;
     setState(() => _phase = _Phase.result);
-    _tts.speak('별 ${_session.stars}개! ${_headline()}');
+    _tts.speak(
+      '별 ${_session.stars}개! ${_headline()}'
+      '${_reward == null ? '' : ' 새 스티커, ${_reward!.name}!'}',
+    );
   }
 
   void _restart() {
@@ -163,8 +178,8 @@ class _MarketScreenState extends ConsumerState<MarketScreen> {
   Widget build(BuildContext context) {
     final inGame = _phase != _Phase.intro && _phase != _Phase.result;
     return GameScaffold(
-      title: '🛒 시장에 가면',
-      inGame: inGame,
+      title: widget.course?.title('🛒 시장에 가면') ?? '🛒 시장에 가면',
+      inGame: inGame || widget.course != null, // 코스 중엔 설명 화면에서도 나가기 확인
       onExitRequested: _onExitRequested,
       top: inGame
           ? _Lives(left: _session.livesLeft, total: _session.lives)
@@ -247,6 +262,10 @@ class _MarketScreenState extends ConsumerState<MarketScreen> {
           ],
           onRetry: _restart,
           onHome: () => context.go('/home'),
+          reward: _reward == null
+              ? null
+              : StickerRewardBanner(sticker: _reward!),
+          next: widget.course?.onNext,
         );
     }
   }

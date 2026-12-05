@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'data/repositories/profile_repository.dart';
+import 'features/course/course_screen.dart';
 import 'features/games/digit_backward/digit_backward_screen.dart';
 import 'features/games/english/english_screen.dart';
 import 'features/games/instruction/instruction_screen.dart';
@@ -14,6 +15,7 @@ import 'features/parent/profile_manage_screen.dart';
 import 'features/parent/settings_screen.dart';
 import 'features/parent/words_screen.dart';
 import 'features/profile/profile_select_screen.dart';
+import 'features/stickers/stickers_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   // 프로필이 바뀌면 redirect를 다시 계산하도록 알림
@@ -28,7 +30,8 @@ final routerProvider = Provider<GoRouter>((ref) {
       final hasProfile = ref.read(currentProfileProvider) != null;
       final loc = state.matchedLocation;
       // 프로필이 없으면 아이용 화면 대신 프로필 선택으로
-      if (!hasProfile && (loc == '/home' || loc.startsWith('/game'))) {
+      const kidRoutes = ['/home', '/course', '/stickers'];
+      if (!hasProfile && (kidRoutes.contains(loc) || loc.startsWith('/game'))) {
         return '/';
       }
       return null;
@@ -36,6 +39,8 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(path: '/', builder: (_, _) => const ProfileSelectScreen()),
       GoRoute(path: '/home', builder: (_, _) => const HomeScreen()),
+      GoRoute(path: '/course', builder: (_, _) => const CourseScreen()),
+      GoRoute(path: '/stickers', builder: (_, _) => const StickersScreen()),
       GoRoute(
         path: '/game/digit_backward',
         builder: (_, _) => const DigitBackwardScreen(),

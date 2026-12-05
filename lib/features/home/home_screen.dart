@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../core/tts_service.dart';
 import '../../data/repositories/profile_repository.dart';
+import '../../data/repositories/sticker_repository.dart';
 import '../../shared/widgets/page_frame.dart';
 import '../../shared/widgets/parent_gate.dart';
 import '../games/game_catalog.dart';
@@ -22,6 +23,10 @@ class HomeScreen extends ConsumerWidget {
     final profile = ref.watch(currentProfileProvider);
     final theme = Theme.of(context);
     if (profile == null) return const SizedBox.shrink(); // 라우터가 '/'로 보냄
+    ref.watch(rewardsVersionProvider); // 코스·스티커가 바뀌면 다시 그림
+    final courseDone = ref
+        .read(stickerRepositoryProvider)
+        .courseDoneToday(profile.id);
 
     return Scaffold(
       appBar: AppBar(
@@ -59,15 +64,20 @@ class HomeScreen extends ConsumerWidget {
           children: [
             // 오늘의 코스
             Card(
-              color: theme.colorScheme.primaryContainer,
+              color: courseDone
+                  ? theme.colorScheme.secondaryContainer
+                  : theme.colorScheme.primaryContainer,
               clipBehavior: Clip.antiAlias,
               child: InkWell(
-                onTap: () => _comingSoon(context),
+                onTap: () => context.push('/course'),
                 child: Padding(
                   padding: const EdgeInsets.all(24),
                   child: Row(
                     children: [
-                      const Text('🚀', style: TextStyle(fontSize: 56)),
+                      Text(
+                        courseDone ? '✅' : '🚀',
+                        style: const TextStyle(fontSize: 56),
+                      ),
                       const SizedBox(width: 16),
                       Expanded(
                         child: Column(
@@ -81,7 +91,9 @@ class HomeScreen extends ConsumerWidget {
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              '10분 동안 4가지 놀이를 해요',
+                              courseDone
+                                  ? '오늘 완료! 도장 쾅 ⭐ (다시 해도 돼요)'
+                                  : '10분 동안 4가지 놀이를 해요',
                               style: theme.textTheme.titleMedium,
                             ),
                           ],
@@ -135,7 +147,7 @@ class HomeScreen extends ConsumerWidget {
                     title: '스티커북',
                     subtitle: '모은 스티커',
                     color: const Color(0xFFE2B007),
-                    onTap: () => _comingSoon(context),
+                    onTap: () => context.push('/stickers'),
                   ),
                 ),
               ],

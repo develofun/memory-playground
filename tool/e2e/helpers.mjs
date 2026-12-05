@@ -55,6 +55,9 @@ export async function launch(name, opts = {}, url = process.argv[2] ?? DEFAULT_U
   const button = (name, exact = false) =>
     page.getByRole('button', { name, exact }).first();
   const hasText = async (text) => (await page.getByText(text).count()) > 0;
+  /** 접근성 이름표로 찾기 — 묶인 위젯(스티커 배너 등)은 화면 글자 대신 이름표(aria-label 또는 대체 텍스트)로 보인다. */
+  const hasLabel = async (label) =>
+    (await page.getByLabel(label).count()) + (await page.getByText(label).count()) > 0;
 
   if (opts.time) await page.clock.setFixedTime(opts.time);
   await page.goto(url);
@@ -72,7 +75,27 @@ export async function launch(name, opts = {}, url = process.argv[2] ?? DEFAULT_U
     console.log('✅ 완료 (브라우저 오류 없음)');
   };
 
-  return { page, shot, tts, button, hasText, finish };
+  // 검증 실패·시간 초과로 멈추면 그 순간 화면을 남긴다 (원인 파악용)
+  process.on('uncaughtException', async (e) => {
+    console.error(e);
+    try {
+      await page.screenshot({ path: join(shotDir, 'FAILED.png') });
+      console.log(`📸 실패 화면: ${join(shotDir, 'FAILED.png')}`);
+    } catch {}
+    process.exit(1);
+  });
+
+  /** 글자 또는 이름표가 나타날 때까지 기다린다 (화면 전환 중에도 안정적으로). */
+  const waitForLabel = async (label, timeout = 10000) => {
+    const end = Date.now() + timeout;
+    while (Date.now() < end) {
+      if (await hasLabel(label)) return;
+      await page.waitForTimeout(250);
+    }
+    throw new Error(`"${label}"이(가) 화면에 나오지 않음`);
+  };
+
+  return { page, shot, tts, button, hasText, hasLabel, waitForLabel, finish };
 }
 
 /** Flutter 접근성 트리를 켠다 (페이지를 새로 불러올 때마다 필요). */

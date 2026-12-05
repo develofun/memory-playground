@@ -8,20 +8,26 @@ import '../../../core/tts_service.dart';
 import '../../../data/models/profile.dart';
 import '../../../data/repositories/game_repository.dart';
 import '../../../data/repositories/profile_repository.dart';
+import '../../../data/seed/items_seed.dart';
 import '../common/game_widgets.dart';
+import '../common/rewards_ui.dart';
 import 'instruction_logic.dart';
 
 enum _Phase { intro, listening, input, feedback, result }
 
 /// 지시 따르기: 여러 단계 지시를 듣고, 색깔 상자 속 물건을 순서대로 누르기.
 class InstructionScreen extends ConsumerStatefulWidget {
-  const InstructionScreen({super.key});
+  const InstructionScreen({super.key, this.course});
+
+  /// 오늘의 코스 안에서 실행될 때만 있음.
+  final CourseHooks? course;
 
   @override
   ConsumerState<InstructionScreen> createState() => _InstructionScreenState();
 }
 
 class _InstructionScreenState extends ConsumerState<InstructionScreen> {
+  Item? _reward; // 이번 판에서 받은 스티커
   late final Profile _profile;
   late final GameRepository _repo;
   late final TtsService _tts;
@@ -137,9 +143,18 @@ class _InstructionScreenState extends ConsumerState<InstructionScreen> {
 
   Future<void> _finish() async {
     await _repo.saveSession(_profile.id, _session);
+    _reward = await awardStarsSticker(
+      ref,
+      profileId: _profile.id,
+      stars: _session.stars,
+      course: widget.course,
+    );
     if (!mounted) return;
     setState(() => _phase = _Phase.result);
-    _tts.speak('별 ${_session.stars}개! ${_headline()}');
+    _tts.speak(
+      '별 ${_session.stars}개! ${_headline()}'
+      '${_reward == null ? '' : ' 새 스티커, ${_reward!.name}!'}',
+    );
   }
 
   void _restart() {
@@ -173,8 +188,8 @@ class _InstructionScreenState extends ConsumerState<InstructionScreen> {
   Widget build(BuildContext context) {
     final inGame = _phase != _Phase.intro && _phase != _Phase.result;
     return GameScaffold(
-      title: '📋 지시 따르기',
-      inGame: inGame,
+      title: widget.course?.title('📋 지시 따르기') ?? '📋 지시 따르기',
+      inGame: inGame || widget.course != null, // 코스 중엔 설명 화면에서도 나가기 확인
       onExitRequested: _onExitRequested,
       top: inGame
           ? ProgressDots(total: _session.totalTrials, trials: _session.trials)
@@ -280,6 +295,10 @@ class _InstructionScreenState extends ConsumerState<InstructionScreen> {
           ],
           onRetry: _restart,
           onHome: () => context.go('/home'),
+          reward: _reward == null
+              ? null
+              : StickerRewardBanner(sticker: _reward!),
+          next: widget.course?.onNext,
         );
     }
   }

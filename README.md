@@ -34,9 +34,9 @@ flutter test                   # 단위 테스트
 - **화면 점검 (Playwright)**: 위 서버를 띄운 채로 화면 흐름·음성 호출·글꼴 로딩을 자동 확인
   ```bash
   cd tool/e2e && npm install && npx playwright install chromium
-  npm run all      # smoke(1단계) + digit · market · instruction · english(게임별 자동 플레이)
+  npm run all      # smoke + 게임별(digit · market · instruction · english) + course(오늘의 코스·스티커북)
   ```
-  스크린샷은 `tool/e2e/screenshots/`에 저장됩니다.
+  스크린샷은 `tool/e2e/screenshots/`에 저장되고, 실패하면 그 순간 화면이 `FAILED.png`로 남습니다.
 - **글꼴 다시 만들기**: `tool/fonts/build_fonts.py` (fonttools 필요). 웹에서 한글·이모지가 □로
   깜빡이지 않도록 Jua(기본), Noto Sans KR(빠진 한글 보충), Noto Color Emoji(웹 전용)를 앱에 포함합니다.
   모두 SIL Open Font License 1.1 — `assets/fonts/LICENSE-*.txt`

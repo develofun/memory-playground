@@ -14,6 +14,9 @@ class MarketConfig {
 
   /// 틀려도 되는 횟수.
   static const lives = 2;
+
+  /// 오늘의 코스에서는 최대 이만큼만 (너무 길어지지 않게).
+  static const courseMaxRounds = 5;
 }
 
 /// '시장에 가면' 한 판: 매 라운드 물건이 하나씩 늘어나는 줄을 기억한다.
@@ -26,6 +29,7 @@ class MarketSession {
     Random? random,
     List<Item> pool = marketItems,
     this.lives = MarketConfig.lives,
+    this.maxRounds,
     DateTime? startedAt,
   }) : _random = random ?? Random(),
        startedAt = startedAt ?? DateTime.now(),
@@ -40,6 +44,9 @@ class MarketSession {
   final Random _random;
   final DateTime startedAt;
   final int lives;
+
+  /// 성공 라운드 상한 (null이면 제한 없음).
+  final int? maxRounds;
   final int startLength;
   late final List<Item> grid;
   late List<Item> chain;
@@ -49,7 +56,10 @@ class MarketSession {
   int roundsCleared = 0;
   int best = 0;
 
-  bool get isOver => livesLeft <= 0 || best >= grid.length;
+  bool get isOver =>
+      livesLeft <= 0 ||
+      best >= grid.length ||
+      (maxRounds != null && roundsCleared >= maxRounds!);
 
   bool isCorrect(List<Item> input) {
     if (input.length != chain.length) return false;

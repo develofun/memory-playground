@@ -8,6 +8,7 @@ class Boxes {
   static const sessions = 'sessions';
   static const words = 'words';
   static const wordProgress = 'wordProgress';
+  static const stickers = 'stickers';
 }
 
 /// 설정 box의 키 모음.
@@ -27,6 +28,7 @@ Future<void> initStorage() async {
     Hive.openBox(Boxes.sessions),
     Hive.openBox(Boxes.words),
     Hive.openBox(Boxes.wordProgress),
+    Hive.openBox(Boxes.stickers),
   ]);
 }
 

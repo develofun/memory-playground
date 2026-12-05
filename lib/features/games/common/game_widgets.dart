@@ -114,6 +114,7 @@ class FeedbackPanel extends StatelessWidget {
 }
 
 /// 한 판이 끝났을 때 결과 화면.
+/// [next]가 있으면(오늘의 코스 중) [홈으로]/[한 번 더] 대신 그 버튼 하나만 보여준다.
 class GameResultView extends StatelessWidget {
   const GameResultView({
     super.key,
@@ -122,6 +123,8 @@ class GameResultView extends StatelessWidget {
     required this.details,
     required this.onRetry,
     required this.onHome,
+    this.reward,
+    this.next,
   });
 
   final int stars;
@@ -129,6 +132,10 @@ class GameResultView extends StatelessWidget {
   final List<String> details;
   final VoidCallback onRetry;
   final VoidCallback onHome;
+
+  /// 이번 판에서 받은 스티커 등 보상 표시.
+  final Widget? reward;
+  final VoidCallback? next;
 
   @override
   Widget build(BuildContext context) {
@@ -168,26 +175,40 @@ class GameResultView extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
           ),
+        if (reward != null) ...[const SizedBox(height: 20), reward!],
         const SizedBox(height: 32),
-        Wrap(
-          spacing: 12,
-          runSpacing: 12,
-          alignment: WrapAlignment.center,
-          children: [
-            OutlinedButton.icon(
-              style: OutlinedButton.styleFrom(minimumSize: const Size(160, 60)),
-              onPressed: onHome,
-              icon: const Icon(Icons.home_rounded),
-              label: const Text('홈으로'),
+        if (next != null)
+          FilledButton.icon(
+            style: FilledButton.styleFrom(
+              minimumSize: const Size(220, 64),
+              textStyle: theme.textTheme.titleLarge,
             ),
-            FilledButton.icon(
-              style: FilledButton.styleFrom(minimumSize: const Size(160, 60)),
-              onPressed: onRetry,
-              icon: const Icon(Icons.replay_rounded),
-              label: const Text('한 번 더'),
-            ),
-          ],
-        ),
+            onPressed: next,
+            icon: const Icon(Icons.arrow_forward_rounded),
+            label: const Text('다음 놀이'),
+          )
+        else
+          Wrap(
+            spacing: 12,
+            runSpacing: 12,
+            alignment: WrapAlignment.center,
+            children: [
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size(160, 60),
+                ),
+                onPressed: onHome,
+                icon: const Icon(Icons.home_rounded),
+                label: const Text('홈으로'),
+              ),
+              FilledButton.icon(
+                style: FilledButton.styleFrom(minimumSize: const Size(160, 60)),
+                onPressed: onRetry,
+                icon: const Icon(Icons.replay_rounded),
+                label: const Text('한 번 더'),
+              ),
+            ],
+          ),
       ],
     );
   }

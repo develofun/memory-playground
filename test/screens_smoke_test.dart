@@ -8,6 +8,7 @@ import 'package:memory_playground/app.dart';
 import 'package:memory_playground/core/storage.dart';
 import 'package:memory_playground/core/tts_service.dart';
 import 'package:memory_playground/data/repositories/profile_repository.dart';
+import 'package:memory_playground/features/course/course_screen.dart';
 import 'package:memory_playground/features/games/digit_backward/digit_backward_screen.dart';
 import 'package:memory_playground/features/games/english/english_screen.dart';
 import 'package:memory_playground/features/games/instruction/instruction_screen.dart';
@@ -15,6 +16,7 @@ import 'package:memory_playground/features/games/market/market_screen.dart';
 import 'package:memory_playground/features/home/home_screen.dart';
 import 'package:memory_playground/features/parent/words_screen.dart';
 import 'package:memory_playground/features/profile/profile_select_screen.dart';
+import 'package:memory_playground/features/stickers/stickers_screen.dart';
 
 import 'helpers/fake_tts.dart';
 
@@ -31,6 +33,7 @@ void main() {
     await Hive.openBox(Boxes.sessions);
     await Hive.openBox(Boxes.words);
     await Hive.openBox(Boxes.wordProgress);
+    await Hive.openBox(Boxes.stickers);
   });
 
   tearDown(() async {
@@ -95,6 +98,8 @@ void main() {
     ('시장에 가면', const MarketScreen(), '기회가 2번'),
     ('지시 따르기', const InstructionScreen(), '그림이 숨어'),
     ('영어 단어', const EnglishScreen(), '새 단어 3개'),
+    ('오늘의 코스', const CourseScreen(), '도장과 스티커'),
+    ('스티커북', const StickersScreen(), '오늘의 코스를 하면 도장을'),
   ]) {
     testWidgets('$name 첫 화면', (tester) async {
       final container = makeContainer();
@@ -111,7 +116,7 @@ void main() {
       );
       await tester.pumpWidget(wrap(screen, container));
       expect(tester.takeException(), isNull);
-      expect(find.text('시작!'), findsOneWidget);
+      if (name != '스티커북') expect(find.text('시작!'), findsOneWidget);
       expect(find.textContaining(startText), findsWidgets);
     });
   }

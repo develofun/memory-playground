@@ -7,8 +7,9 @@
     "digit": "node digit.mjs",
     "market": "node market.mjs",
     "instruction": "node instruction.mjs",
-    "all": "node smoke.mjs && node digit.mjs && node market.mjs && node instruction.mjs && node english.mjs",
-    "english": "node english.mjs"
+    "all": "node smoke.mjs && node digit.mjs && node market.mjs && node instruction.mjs && node english.mjs && node course.mjs",
+    "english": "node english.mjs",
+    "course": "node course.mjs"
   },
   "devDependencies": {
     "playwright": "^1.65.1"
