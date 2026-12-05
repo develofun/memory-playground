@@ -9,6 +9,8 @@ import 'package:memory_playground/core/storage.dart';
 import 'package:memory_playground/core/tts_service.dart';
 import 'package:memory_playground/data/repositories/profile_repository.dart';
 import 'package:memory_playground/features/games/digit_backward/digit_backward_screen.dart';
+import 'package:memory_playground/features/games/instruction/instruction_screen.dart';
+import 'package:memory_playground/features/games/market/market_screen.dart';
 import 'package:memory_playground/features/home/home_screen.dart';
 import 'package:memory_playground/features/profile/profile_select_screen.dart';
 
@@ -84,4 +86,28 @@ void main() {
     expect(find.text('시작!'), findsOneWidget);
     expect(find.textContaining('3번 연습'), findsOneWidget);
   });
+
+  for (final (name, screen, startText) in [
+    ('시장에 가면', const MarketScreen(), '기회가 2번'),
+    ('지시 따르기', const InstructionScreen(), '그림이 숨어'),
+  ]) {
+    testWidgets('$name 첫 화면', (tester) async {
+      final container = makeContainer();
+      addTearDown(container.dispose);
+      final profile = await tester.runAsync(
+        () => container
+            .read(profilesProvider.notifier)
+            .add(name: '테스트', avatar: '🐶'),
+      );
+      await tester.runAsync(
+        () => container
+            .read(currentProfileIdProvider.notifier)
+            .select(profile!.id),
+      );
+      await tester.pumpWidget(wrap(screen, container));
+      expect(tester.takeException(), isNull);
+      expect(find.text('시작!'), findsOneWidget);
+      expect(find.textContaining(startText), findsOneWidget);
+    });
+  }
 }

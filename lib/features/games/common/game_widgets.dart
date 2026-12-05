@@ -3,11 +3,17 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../../../core/game_session.dart';
+import '../../../shared/widgets/page_frame.dart';
 
 /// 맞혔을 때/아쉬울 때 들려줄 말. 다그치지 않고 부드럽게 (Gemini 답변의 '불안 낮추기' 원칙).
 class Cheers {
   static const _correct = ['딩동댕!', '잘했어!', '최고야!', '기억력 짱!', '와, 정확해!'];
-  static const _retry = ['괜찮아, 다시 해 보자!', '숫자가 잠깐 도망갔네!', '아깝다! 다음엔 잡을 수 있어!'];
+  // 모든 게임에 어울리는 말만 (특정 게임 전용 표현은 넣지 않는다)
+  static const _retry = [
+    '괜찮아, 다시 해 보자!',
+    '기억이 잠깐 숨었네!',
+    '아깝다! 다음엔 잡을 수 있어!',
+  ];
   static final _random = Random();
 
   static String correct() => _correct[_random.nextInt(_correct.length)];
@@ -211,4 +217,221 @@ Future<bool> confirmExitGame(BuildContext context) async {
     ),
   );
   return ok ?? false;
+}
+
+/// 모든 게임 화면의 틀: 게임 중 뒤로 가기 확인, 제목, 위쪽 진행 표시, 가운데 정렬 본문.
+class GameScaffold extends StatelessWidget {
+  const GameScaffold({
+    super.key,
+    required this.title,
+    required this.inGame,
+    required this.onExitRequested,
+    required this.child,
+    this.top,
+  });
+
+  final String title;
+
+  /// true면 뒤로 가기 시 [onExitRequested]로 확인을 받는다.
+  final bool inGame;
+  final VoidCallback onExitRequested;
+  final Widget? top;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return PopScope(
+      canPop: !inGame,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) onExitRequested();
+      },
+      child: Scaffold(
+        appBar: AppBar(title: Text(title)),
+        body: PageFrame(
+          child: Column(
+            children: [
+              if (top != null) ...[const SizedBox(height: 8), top!],
+              Expanded(
+                child: Center(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(20),
+                    child: child,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 게임 시작 전 설명 화면: 그림, 제목, 설명, 예시, 안내, [설명 듣기] [시작!].
+class GameIntro extends StatelessWidget {
+  const GameIntro({
+    super.key,
+    required this.emoji,
+    required this.title,
+    required this.description,
+    required this.onListen,
+    required this.onStart,
+    this.example,
+    this.note,
+  });
+
+  final String emoji;
+  final String title;
+  final String description;
+  final Widget? example;
+  final String? note;
+  final VoidCallback onListen;
+  final VoidCallback onStart;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(emoji, style: const TextStyle(fontSize: 80)),
+        Text(title, style: theme.textTheme.headlineMedium),
+        const SizedBox(height: 16),
+        Text(
+          description,
+          style: theme.textTheme.titleLarge,
+          textAlign: TextAlign.center,
+        ),
+        if (example != null) ...[const SizedBox(height: 16), example!],
+        if (note != null) ...[
+          const SizedBox(height: 16),
+          Text(
+            note!,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.titleMedium?.copyWith(
+              color: theme.colorScheme.primary,
+            ),
+          ),
+        ],
+        const SizedBox(height: 24),
+        Wrap(
+          spacing: 12,
+          runSpacing: 12,
+          alignment: WrapAlignment.center,
+          children: [
+            OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(minimumSize: const Size(160, 64)),
+              onPressed: onListen,
+              icon: const Icon(Icons.volume_up_rounded),
+              label: const Text('설명 듣기'),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(minimumSize: const Size(160, 64)),
+              onPressed: onStart,
+              child: const Text('시작!'),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// 예시 상자 (예: "👂 3, 5 → 👆 5, 3").
+class ExampleBox extends StatelessWidget {
+  const ExampleBox(this.text, {super.key});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.secondaryContainer,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Text(
+        text,
+        style: theme.textTheme.titleLarge,
+        textAlign: TextAlign.center,
+      ),
+    );
+  }
+}
+
+/// 듣는 동안 보여주는 화면: 내용은 숨기고 '몇 개 나오는지'만 점으로.
+class ListeningView extends StatelessWidget {
+  const ListeningView({super.key, required this.count, required this.spoken});
+
+  final int count;
+
+  /// 지금까지 읽은 항목 순번 (-1이면 아직 시작 전).
+  final int spoken;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Text('👂', style: TextStyle(fontSize: 80)),
+        Text('잘 들어 보세요', style: theme.textTheme.headlineMedium),
+        const SizedBox(height: 24),
+        Wrap(
+          alignment: WrapAlignment.center,
+          children: [
+            for (var i = 0; i < count; i++)
+              AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                margin: const EdgeInsets.all(6),
+                width: 28,
+                height: 28,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: i <= spoken
+                      ? theme.colorScheme.primary
+                      : theme.colorScheme.surfaceContainerHighest,
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// 그림 버튼 칸: 둥근 상자 + 탭. 화면 낭독기·자동 테스트에는 [label]인 버튼 하나로 보인다.
+class TapTile extends StatelessWidget {
+  const TapTile({
+    super.key,
+    required this.label,
+    required this.onTap,
+    required this.child,
+    this.color,
+  });
+
+  final String label;
+  final VoidCallback onTap;
+  final Widget child;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    return MergeSemantics(
+      child: Semantics(
+        button: true,
+        label: label,
+        child: Material(
+          color: color ?? Theme.of(context).colorScheme.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(18),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: ExcludeSemantics(child: child),
+          ),
+        ),
+      ),
+    );
+  }
 }

@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 
 import 'data/repositories/profile_repository.dart';
 import 'features/games/digit_backward/digit_backward_screen.dart';
+import 'features/games/instruction/instruction_screen.dart';
+import 'features/games/market/market_screen.dart';
 import 'features/home/home_screen.dart';
 import 'features/parent/parent_home_screen.dart';
 import 'features/parent/profile_manage_screen.dart';
@@ -35,6 +37,11 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/game/digit_backward',
         builder: (_, _) => const DigitBackwardScreen(),
+      ),
+      GoRoute(path: '/game/market', builder: (_, _) => const MarketScreen()),
+      GoRoute(
+        path: '/game/instruction',
+        builder: (_, _) => const InstructionScreen(),
       ),
       GoRoute(
         path: '/parent',

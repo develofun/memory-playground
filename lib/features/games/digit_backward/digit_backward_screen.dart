@@ -9,7 +9,6 @@ import '../../../data/models/profile.dart';
 import '../../../data/repositories/game_repository.dart';
 import '../../../data/repositories/profile_repository.dart';
 import '../../../shared/widgets/number_pad.dart';
-import '../../../shared/widgets/page_frame.dart';
 import '../common/game_widgets.dart';
 import 'digit_logic.dart';
 
@@ -206,41 +205,19 @@ class _DigitBackwardScreenState extends ConsumerState<DigitBackwardScreen> {
   @override
   Widget build(BuildContext context) {
     final inGame = _phase != _Phase.intro && _phase != _Phase.result;
-    return PopScope(
-      canPop: !inGame,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _onExitRequested();
-      },
-      child: Scaffold(
-        appBar: AppBar(title: const Text('🔢 숫자 거꾸로')),
-        body: PageFrame(
-          child: Column(
-            children: [
-              if (inGame) ...[
-                const SizedBox(height: 8),
-                if (_practice || _phase == _Phase.switchToReal)
-                  _PracticeChip(
-                    done: DigitBackwardConfig.practiceTrials - _practiceLeft,
-                    total: DigitBackwardConfig.practiceTrials,
-                  )
-                else
-                  ProgressDots(
-                    total: _session.totalTrials,
-                    trials: _session.trials,
-                  ),
-              ],
-              Expanded(
-                child: Center(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.all(20),
-                    child: _buildPhase(context),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+    return GameScaffold(
+      title: '🔢 숫자 거꾸로',
+      inGame: inGame,
+      onExitRequested: _onExitRequested,
+      top: !inGame
+          ? null
+          : (_practice || _phase == _Phase.switchToReal)
+          ? _PracticeChip(
+              done: DigitBackwardConfig.practiceTrials - _practiceLeft,
+              total: DigitBackwardConfig.practiceTrials,
+            )
+          : ProgressDots(total: _session.totalTrials, trials: _session.trials),
+      child: _buildPhase(context),
     );
   }
 
@@ -248,8 +225,12 @@ class _DigitBackwardScreenState extends ConsumerState<DigitBackwardScreen> {
     final theme = Theme.of(context);
     switch (_phase) {
       case _Phase.intro:
-        return _Intro(
-          practice: _practice,
+        return GameIntro(
+          emoji: '🔢',
+          title: '숫자 거꾸로',
+          description: '숫자를 잘 듣고, 거꾸로 눌러요',
+          example: const ExampleBox(_example),
+          note: _practice ? '처음이니까 들은 순서대로 3번 연습해요' : null,
           onListen: () => _tts.speak(
             _practice
                 ? '숫자를 잘 듣고 눌러요. 처음에는 들은 순서대로 연습해요.'
@@ -259,33 +240,7 @@ class _DigitBackwardScreenState extends ConsumerState<DigitBackwardScreen> {
         );
 
       case _Phase.listening:
-        return Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text('👂', style: TextStyle(fontSize: 80)),
-            Text('잘 들어 보세요', style: theme.textTheme.headlineMedium),
-            const SizedBox(height: 24),
-            // 숫자는 숨기고 '몇 개 나오는지'만 보여준다.
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (var i = 0; i < _digits.length; i++)
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    margin: const EdgeInsets.all(6),
-                    width: 28,
-                    height: 28,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: i <= _spokenIndex
-                          ? theme.colorScheme.primary
-                          : theme.colorScheme.surfaceContainerHighest,
-                    ),
-                  ),
-              ],
-            ),
-          ],
-        );
+        return ListeningView(count: _digits.length, spoken: _spokenIndex);
 
       case _Phase.input:
         final size = MediaQuery.sizeOf(context).height < 720 ? 60.0 : 76.0;
@@ -349,7 +304,7 @@ class _DigitBackwardScreenState extends ConsumerState<DigitBackwardScreen> {
             const SizedBox(height: 12),
             Text('이번엔 거꾸로 눌러요', style: theme.textTheme.titleLarge),
             const SizedBox(height: 16),
-            const _Example(),
+            const ExampleBox(_example),
             const SizedBox(height: 24),
             FilledButton(
               style: FilledButton.styleFrom(minimumSize: const Size(200, 64)),
@@ -424,83 +379,7 @@ class DigitSlots extends StatelessWidget {
   }
 }
 
-class _Intro extends StatelessWidget {
-  const _Intro({
-    required this.practice,
-    required this.onListen,
-    required this.onStart,
-  });
-
-  final bool practice;
-  final VoidCallback onListen;
-  final VoidCallback onStart;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        const Text('🔢', style: TextStyle(fontSize: 80)),
-        Text('숫자 거꾸로', style: theme.textTheme.headlineMedium),
-        const SizedBox(height: 16),
-        Text(
-          '숫자를 잘 듣고, 거꾸로 눌러요',
-          style: theme.textTheme.titleLarge,
-          textAlign: TextAlign.center,
-        ),
-        const SizedBox(height: 16),
-        const _Example(),
-        if (practice) ...[
-          const SizedBox(height: 16),
-          Text(
-            '처음이니까 들은 순서대로 3번 연습해요',
-            style: theme.textTheme.titleMedium?.copyWith(
-              color: theme.colorScheme.primary,
-            ),
-          ),
-        ],
-        const SizedBox(height: 24),
-        Wrap(
-          spacing: 12,
-          runSpacing: 12,
-          alignment: WrapAlignment.center,
-          children: [
-            OutlinedButton.icon(
-              style: OutlinedButton.styleFrom(minimumSize: const Size(160, 64)),
-              onPressed: onListen,
-              icon: const Icon(Icons.volume_up_rounded),
-              label: const Text('설명 듣기'),
-            ),
-            FilledButton(
-              style: FilledButton.styleFrom(minimumSize: const Size(160, 64)),
-              onPressed: onStart,
-              child: const Text('시작!'),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-/// "3, 5 → 5, 3" 예시.
-class _Example extends StatelessWidget {
-  const _Example();
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.secondaryContainer,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Text('예) 👂 3, 5  →  👆 5, 3', style: theme.textTheme.titleLarge),
-    );
-  }
-}
+const _example = '예) 👂 3, 5  →  👆 5, 3';
 
 /// 연습 중 표시: "연습 2 / 3".
 class _PracticeChip extends StatelessWidget {

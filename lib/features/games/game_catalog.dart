@@ -34,6 +34,7 @@ const gameCatalog = [
     emoji: '🛒',
     subtitle: '순서대로 기억하기',
     color: Color(0xFF3CB878),
+    route: '/game/market',
   ),
   GameInfo(
     id: 'instruction',
@@ -41,6 +42,7 @@ const gameCatalog = [
     emoji: '📋',
     subtitle: '잘 듣고 차례로',
     color: Color(0xFFF2994A),
+    route: '/game/instruction',
   ),
   GameInfo(
     id: 'english',

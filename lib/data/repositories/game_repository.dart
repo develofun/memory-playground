@@ -38,7 +38,14 @@ class GameRepository {
   ) => _levels.put(_key(profileId, gameId), level.toMap());
 
   Future<void> saveSession(String profileId, GameSession session) =>
-      _sessions.put(const Uuid().v4(), session.toMap(profileId: profileId));
+      saveRecord(session.toMap(profileId: profileId));
+
+  /// 문항형이 아닌 게임(시장에 가면 등)의 기록 저장.
+  /// 공통 키: profileId, gameId, startedAt, endedAt, correctCount, bestCorrectLevel, stars
+  Future<void> saveRecord(Map<String, dynamic> record) {
+    assert(record['profileId'] is String && record['gameId'] is String);
+    return _sessions.put(const Uuid().v4(), record);
+  }
 
   List<Map<String, dynamic>> sessionsFor(String profileId, {String? gameId}) =>
       _sessions.values
