@@ -45,8 +45,8 @@ class ParentHomeScreen extends StatelessWidget {
             ListTile(
               leading: const Icon(Icons.style_outlined),
               title: const Text('놀이 미션 카드'),
-              subtitle: const Text('준비 중'),
-              onTap: comingSoon,
+              subtitle: const Text('완료 기록, 전체 카드 보기'),
+              onTap: () => context.push('/parent/missions'),
             ),
           ],
         ),

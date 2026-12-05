@@ -29,18 +29,28 @@ export async function launch(name, opts = {}, url = process.argv[2] ?? DEFAULT_U
     if (u.includes('fonts.gstatic.com') && !u.includes('/roboto/')) fontFetches.push(u);
   });
 
-  // speechSynthesis를 가로채 '무엇을 어떤 언어로 말했는지' 기록 (소리는 안 남, 바로 끝남)
-  await page.addInitScript(() => {
+  // speechSynthesis를 가로채 '무엇을 어떤 언어로 말했는지' 기록 (소리는 안 남).
+  // opts.speechMs: 한 마디를 말하는 데 걸리는 시간 (기본 30ms). cancel()하면 바로 끝나고 기록된다.
+  await page.addInitScript((speechMs) => {
     window.__tts = [];
+    window.__cancels = 0;
+    window.__speaking = null;
+    const finish = (u) => {
+      if (window.__speaking !== u) return;
+      window.__speaking = null;
+      u.dispatchEvent(new Event('end'));
+    };
     window.speechSynthesis.speak = (u) => {
       window.__tts.push({ text: u.text, lang: u.lang });
-      setTimeout(() => {
-        u.dispatchEvent(new Event('start'));
-        u.dispatchEvent(new Event('end'));
-      }, 30);
+      window.__speaking = u;
+      setTimeout(() => u.dispatchEvent(new Event('start')), 0);
+      setTimeout(() => finish(u), speechMs);
     };
-    window.speechSynthesis.cancel = () => {};
-  });
+    window.speechSynthesis.cancel = () => {
+      window.__cancels++;
+      if (window.__speaking) finish(window.__speaking);
+    };
+  }, opts.speechMs ?? 30);
 
   let step = 0;
   const shot = async (label) => {
@@ -105,9 +115,8 @@ export async function enableSemantics(page) {
   await page.waitForTimeout(800);
 }
 
-/** 홈에서 🔒 → 곱셈 문제를 풀고 부모 메뉴로 들어간다. */
-export async function openParentMenu({ page, button }) {
-  await button('부모님 메뉴').click();
+/** 열린 부모 잠금(곱셈 문제) 창을 푼다. */
+export async function solveParentGate({ page, button }) {
   await page.waitForTimeout(500);
   const q = await page.evaluate(() => {
     for (const el of document.querySelectorAll('flt-semantics, [aria-label]')) {
@@ -120,7 +129,13 @@ export async function openParentMenu({ page, button }) {
   if (!q) throw new Error('곱셈 문제를 찾지 못함');
   for (const d of String(q[0] * q[1])) await button(d, true).click();
   await button('확인').click();
-  await button('소리 설정').waitFor({ timeout: 10000 });
+}
+
+/** 홈에서 🔒 → 곱셈 문제를 풀고 부모 메뉴로 들어간다. */
+export async function openParentMenu(app) {
+  await app.button('부모님 메뉴').click();
+  await solveParentGate(app);
+  await app.button('소리 설정').waitFor({ timeout: 10000 });
 }
 
 /** 첫 화면에서 프로필을 만들고 홈으로 간다. */

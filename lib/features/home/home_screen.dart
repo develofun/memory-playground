@@ -137,7 +137,7 @@ class HomeScreen extends ConsumerWidget {
                     title: '함께하기',
                     subtitle: '엄마 아빠랑',
                     color: const Color(0xFFE85D75),
-                    onTap: () => _comingSoon(context),
+                    onTap: () => context.push('/together'),
                   ),
                 ),
                 const SizedBox(width: 12),

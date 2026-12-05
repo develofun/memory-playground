@@ -160,7 +160,14 @@ class _MarketScreenState extends ConsumerState<MarketScreen> {
   }
 
   Future<void> _onExitRequested() async {
-    if (!await confirmExitGame(context) || !mounted) return;
+    await _tts.stop(); // 확인 창 뒤에서 계속 말하지 않게
+    if (!mounted) return;
+    if (!await confirmExitGame(context)) {
+      // 계속하기: 듣던 중이었다면 처음부터 다시 들려준다 (다시 듣기 감점 없음)
+      if (mounted && _phase == _Phase.listening) _startRound();
+      return;
+    }
+    if (!mounted) return;
     if (_session.roundsCleared > 0) await _save();
     await _tts.stop();
     if (mounted) context.pop();
@@ -224,7 +231,7 @@ class _MarketScreenState extends ConsumerState<MarketScreen> {
               label: const Text('하나 지우기'),
             ),
             const SizedBox(height: 4),
-            _ItemGrid(items: _session.grid, selected: _input, onTap: _onTap),
+            ItemGrid(items: _session.grid, selected: _input, onTap: _onTap),
           ],
         );
 
@@ -342,8 +349,9 @@ class ItemStrip extends StatelessWidget {
 }
 
 /// 물건 그림판 (4열). 이미 누른 물건은 흐리게.
-class _ItemGrid extends StatelessWidget {
-  const _ItemGrid({
+class ItemGrid extends StatelessWidget {
+  const ItemGrid({
+    super.key,
     required this.items,
     required this.selected,
     required this.onTap,

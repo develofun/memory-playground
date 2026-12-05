@@ -13,7 +13,7 @@ Android 앱(APK)과 웹(PWA)을 하나의 코드로 만듭니다.
 
 모든 데이터는 기기 안에만 저장되며, 서버나 로그인은 없습니다.
 
-자세한 계획은 [docs/PLAN.md](docs/PLAN.md)를 참고하세요.
+자세한 계획은 [docs/PLAN.md](docs/PLAN.md), 진행 상황은 [docs/PROGRESS.md](docs/PROGRESS.md)를 참고하세요.
 
 ## 실행 방법
 ```bash
@@ -34,7 +34,7 @@ flutter test                   # 단위 테스트
 - **화면 점검 (Playwright)**: 위 서버를 띄운 채로 화면 흐름·음성 호출·글꼴 로딩을 자동 확인
   ```bash
   cd tool/e2e && npm install && npx playwright install chromium
-  npm run all      # smoke + 게임별(digit · market · instruction · english) + course(오늘의 코스·스티커북)
+  npm run all      # smoke + 게임별(digit · market · instruction · english) + course + together + tts-stop
   ```
   스크린샷은 `tool/e2e/screenshots/`에 저장되고, 실패하면 그 순간 화면이 `FAILED.png`로 남습니다.
 - **글꼴 다시 만들기**: `tool/fonts/build_fonts.py` (fonttools 필요). 웹에서 한글·이모지가 □로

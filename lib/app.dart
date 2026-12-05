@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'core/tts_service.dart';
 import 'data/repositories/profile_repository.dart';
 import 'features/course/course_screen.dart';
 import 'features/games/digit_backward/digit_backward_screen.dart';
@@ -11,11 +12,15 @@ import 'features/games/instruction/instruction_screen.dart';
 import 'features/games/market/market_screen.dart';
 import 'features/home/home_screen.dart';
 import 'features/parent/parent_home_screen.dart';
+import 'features/parent/missions_log_screen.dart';
 import 'features/parent/profile_manage_screen.dart';
 import 'features/parent/settings_screen.dart';
 import 'features/parent/words_screen.dart';
 import 'features/profile/profile_select_screen.dart';
 import 'features/stickers/stickers_screen.dart';
+import 'features/together/missions_screen.dart';
+import 'features/together/together_screen.dart';
+import 'features/together/turn_market_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   // 프로필이 바뀌면 redirect를 다시 계산하도록 알림
@@ -26,12 +31,16 @@ final routerProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     initialLocation: '/home',
     refreshListenable: refresh,
+    observers: [_StopSpeechOnPop(() => ref.read(ttsServiceProvider).stop())],
     redirect: (context, state) {
       final hasProfile = ref.read(currentProfileProvider) != null;
       final loc = state.matchedLocation;
       // 프로필이 없으면 아이용 화면 대신 프로필 선택으로
       const kidRoutes = ['/home', '/course', '/stickers'];
-      if (!hasProfile && (kidRoutes.contains(loc) || loc.startsWith('/game'))) {
+      if (!hasProfile &&
+          (kidRoutes.contains(loc) ||
+              loc.startsWith('/game') ||
+              loc.startsWith('/together'))) {
         return '/';
       }
       return null;
@@ -52,6 +61,14 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: '/game/english', builder: (_, _) => const EnglishScreen()),
       GoRoute(
+        path: '/together',
+        builder: (_, _) => const TogetherScreen(),
+        routes: [
+          GoRoute(path: 'market', builder: (_, _) => const TurnMarketScreen()),
+          GoRoute(path: 'missions', builder: (_, _) => const MissionsScreen()),
+        ],
+      ),
+      GoRoute(
         path: '/parent',
         builder: (_, _) => const ParentHomeScreen(),
         routes: [
@@ -61,11 +78,29 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(path: 'settings', builder: (_, _) => const SettingsScreen()),
           GoRoute(path: 'words', builder: (_, _) => const WordsScreen()),
+          GoRoute(
+            path: 'missions',
+            builder: (_, _) => const MissionsLogScreen(),
+          ),
         ],
       ),
     ],
   );
 });
+
+/// 뒤로 가기 등으로 화면이나 창이 닫히면 하던 말을 바로 멈춘다
+/// (화면이 사라지는 애니메이션이 끝날 때까지 기다리지 않음).
+class _StopSpeechOnPop extends NavigatorObserver {
+  _StopSpeechOnPop(this._stop);
+  final void Function() _stop;
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) => _stop();
+
+  @override
+  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) =>
+      _stop();
+}
 
 class MemoryPlaygroundApp extends ConsumerWidget {
   const MemoryPlaygroundApp({super.key});

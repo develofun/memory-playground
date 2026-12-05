@@ -168,7 +168,14 @@ class _InstructionScreenState extends ConsumerState<InstructionScreen> {
   }
 
   Future<void> _onExitRequested() async {
-    if (!await confirmExitGame(context) || !mounted) return;
+    await _tts.stop(); // 확인 창 뒤에서 계속 말하지 않게
+    if (!mounted) return;
+    if (!await confirmExitGame(context)) {
+      // 계속하기: 듣던 중이었다면 처음부터 다시 들려준다 (다시 듣기 감점 없음)
+      if (mounted && _phase == _Phase.listening) _present();
+      return;
+    }
+    if (!mounted) return;
     if (_session.completed > 0 && !_session.isFinished) {
       await _repo.saveSession(_profile.id, _session);
     }

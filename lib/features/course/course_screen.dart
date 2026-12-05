@@ -127,6 +127,8 @@ class _CourseScreenState extends ConsumerState<CourseScreen> {
   }
 
   Future<void> _confirmExit() async {
+    await _tts.stop();
+    if (!mounted) return;
     if (await confirmExitGame(context) && mounted) context.pop();
   }
 

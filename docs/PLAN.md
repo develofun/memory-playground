@@ -99,6 +99,7 @@ test/                              # adaptive_level, spaced_repetition, 지시 �
 ```
 
 ## 진행 단계 (단계마다 크롬과 실제 기기에서 확인하고 다음 단계로)
+> 현재 진행 상황은 [PROGRESS.md](PROGRESS.md)를 보세요.
 0. **GitHub 준비와 첫 커밋** (사용자 요청으로 가장 먼저 진행)
    - `brew install gh` → 사용자가 직접 `! gh auth login`으로 브라우저 로그인 (SSH 키 대신 HTTPS와 gh 인증 사용)
    - git 사용자 정보 설정: 공개 저장소이므로 개인 이메일 대신 GitHub noreply 이메일(`ID+아이디@users.noreply.github.com`) 사용을 권장. 설정 전에 사용자에게 확인.

@@ -16,7 +16,11 @@ import 'package:memory_playground/features/games/market/market_screen.dart';
 import 'package:memory_playground/features/home/home_screen.dart';
 import 'package:memory_playground/features/parent/words_screen.dart';
 import 'package:memory_playground/features/profile/profile_select_screen.dart';
+import 'package:memory_playground/features/parent/missions_log_screen.dart';
 import 'package:memory_playground/features/stickers/stickers_screen.dart';
+import 'package:memory_playground/features/together/missions_screen.dart';
+import 'package:memory_playground/features/together/together_screen.dart';
+import 'package:memory_playground/features/together/turn_market_screen.dart';
 
 import 'helpers/fake_tts.dart';
 
@@ -100,6 +104,10 @@ void main() {
     ('영어 단어', const EnglishScreen(), '새 단어 3개'),
     ('오늘의 코스', const CourseScreen(), '도장과 스티커'),
     ('스티커북', const StickersScreen(), '오늘의 코스를 하면 도장을'),
+    ('함께하기', const TogetherScreen(), '놀이 미션 카드'),
+    ('번갈아 시장에 가면', const TurnMarketScreen(), '누구랑 할까요?'),
+    ('놀이 미션 카드', const MissionsScreen(), '카드 뽑기'),
+    ('부모: 놀이 미션', const MissionsLogScreen(), '전체 카드 20장'),
   ]) {
     testWidgets('$name 첫 화면', (tester) async {
       final container = makeContainer();
@@ -116,7 +124,8 @@ void main() {
       );
       await tester.pumpWidget(wrap(screen, container));
       expect(tester.takeException(), isNull);
-      if (name != '스티커북') expect(find.text('시작!'), findsOneWidget);
+      const withStart = {'시장에 가면', '지시 따르기', '영어 단어', '오늘의 코스', '번갈아 시장에 가면'};
+      if (withStart.contains(name)) expect(find.text('시작!'), findsOneWidget);
       expect(find.textContaining(startText), findsWidgets);
     });
   }

@@ -217,7 +217,8 @@ class _EnglishScreenState extends ConsumerState<EnglishScreen> {
   }
 
   Future<void> _onExitRequested() async {
-    if (!await confirmExitGame(context) || !mounted) return;
+    await _tts.stop(); // 확인 창 뒤에서 계속 말하지 않게
+    if (!mounted || !await confirmExitGame(context) || !mounted) return;
     final session = _session;
     if (session != null && session.wordCount > 0 && !session.isFinished) {
       await _repo.saveRecord(session.toRecord(profileId: _profile.id));
