@@ -57,3 +57,8 @@ __pycache__/
 # 로컬 환경 변수·비밀 값
 .env
 .env.*
+
+# 앱 서명 키 (절대 커밋 금지)
+android/key.properties
+*.jks
+*.keystore
