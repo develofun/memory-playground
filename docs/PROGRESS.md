@@ -14,7 +14,7 @@
 | 5 | 오늘의 코스, 스티커북 | ✅ |
 | 6 | 함께하기: 번갈아 시장에 가면(협동·대결), 놀이 미션 카드 20장 | ✅ |
 | 7 | 부모 기록 화면: 요약·게임별 그래프·정답률·자주 틀리는 단어·미션/함께하기 | ✅ |
-| 8 | **배포** (서명 APK, GitHub Pages PWA) | ⏭️ 다음 차례 |
+| 8 | **배포**: 웹(GitHub Pages) ✅ · 서명 APK + GitHub Releases ⏳ | 진행 중 |
 
 6단계 뒤에 고친 것: 뒤로 가기를 하면 음성이 바로 멈춤 (앱 전체 NavigatorObserver + 게임 나가기 확인 창 전에 중단, [계속하기]하면 듣기를 처음부터 다시).
 
@@ -26,9 +26,14 @@
 - 그래프는 `fl_chart` 대신 `CustomPainter`로 직접 그림 (패키지 추가가 권한 확인에서 막혔고, 꺾은선 하나라 충분)
 - 시장에 가면 기록에 `attempts`(성공+틀림)를 새로 저장. 이전 기록은 정답률 계산에서 빠짐
 
-## 다음: 8단계 배포
-- 서명 APK (키스토어는 커밋 금지), GitHub Pages PWA
-- 시작 전에 문답으로 정할 것
+## 8단계: 배포 (진행 중)
+- ✅ 웹: https://develofun.github.io/memory-playground/ — main 푸시 시 `.github/workflows/deploy-web.yml`로 자동 배포
+  - Flutter 기본 서비스 워커는 하위 경로에서 캐시를 못 써서 빌드 뒤 `tool/patch_service_worker.sh`로 고침 (실제 주소에서 오프라인 열기 확인)
+- ✅ 앱 아이콘 (`tool/icons/make_icons.mjs`), 설치 안내 `docs/INSTALL.md`
+- ✅ 서명 설정: `android/key.properties` → 키스토어 `~/.android-keys/memory-playground.jks` (둘 다 커밋 금지, **사용자가 백업 필요**)
+- ⏳ release APK 빌드 → GitHub Releases(v1.0.0)에 `memory-playground-1.0.0.apk` 업로드
+  - 막힌 이유: Android SDK 라이선스 동의 필요 → 사용자가 `flutter doctor --android-licenses` 실행
+- ⏳ 실기기 확인 (다른 안드로이드에 APK 설치, 아이폰 홈 화면에 추가)
 
 ## 데이터가 어디에 있나 (Hive, Map 저장)
 - `sessions` box: 모든 게임 기록. 공통 키 `profileId, gameId, startedAt, endedAt, correctCount, bestCorrectLevel, stars`
