@@ -375,30 +375,39 @@ class DigitSlots extends StatelessWidget {
     return Semantics(
       label: values.isEmpty ? '빈 칸 $count개' : values.join(', '),
       child: ExcludeSemantics(
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (var i = 0; i < count; i++)
-              Container(
-                margin: const EdgeInsets.all(4),
-                width: 52,
-                height: 60,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(14),
-                  color: i < values.length
-                      ? (color ?? scheme.primaryContainer)
-                      : scheme.surfaceContainerHighest,
-                ),
-                child: Text(
-                  i < values.length ? '${values[i]}' : '',
-                  style: TextStyle(
-                    fontSize: 32,
-                    color: color != null ? Colors.white : scheme.onSurface,
+        // 숫자 7개도 좁은 휴대폰(폭 360)에 들어가도록 칸을 줄인다 (최대 52).
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final available = constraints.maxWidth.isFinite
+                ? constraints.maxWidth / count - 8
+                : 52.0;
+            final w = available.clamp(28.0, 52.0);
+            return Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (var i = 0; i < count; i++)
+                  Container(
+                    margin: const EdgeInsets.all(4),
+                    width: w,
+                    height: w * 60 / 52,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(14),
+                      color: i < values.length
+                          ? (color ?? scheme.primaryContainer)
+                          : scheme.surfaceContainerHighest,
+                    ),
+                    child: Text(
+                      i < values.length ? '${values[i]}' : '',
+                      style: TextStyle(
+                        fontSize: w * 32 / 52,
+                        color: color != null ? Colors.white : scheme.onSurface,
+                      ),
+                    ),
                   ),
-                ),
-              ),
-          ],
+              ],
+            );
+          },
         ),
       ),
     );

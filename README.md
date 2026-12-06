@@ -58,3 +58,4 @@ flutter test                   # 단위 테스트
   ```
   키스토어를 잃어버리면 같은 앱으로 업데이트할 수 없습니다 (지우고 다시 설치해야 하고 기록이 사라짐). 꼭 백업해 두세요.
 - **앱 아이콘**: `node tool/icons/make_icons.mjs` (Playwright로 SVG를 PNG로 저장)
+- **Google Play 내부 테스트**: [docs/PLAY_STORE.md](docs/PLAY_STORE.md) (스토어 그래픽·스크린샷은 `docs/store/`)

@@ -33,7 +33,10 @@
 - ✅ 서명 설정: `android/key.properties` → 키스토어 `~/.android-keys/memory-playground.jks` (둘 다 커밋 금지, **사용자가 백업 필요**)
 - ✅ release APK: https://github.com/develofun/memory-playground/releases/tag/v1.0.0 (`memory-playground-1.0.0.apk`, 54MB, 인증서 CN=Memory Playground)
   - 새 버전 올리는 방법은 README '배포' 참고 (pubspec version의 + 뒤 숫자를 매번 올릴 것)
-- ⏳ 실기기 확인 (다른 안드로이드에 APK 설치, 아이폰 홈 화면에 추가)
+- ✅ 실기기 APK 설치 확인 (사용자). 앱 검사·출처 허용 경고가 번거로워 **Google Play 내부 테스트**로 가기로 함
+- ⏳ Google Play 내부 테스트: 안내서 `docs/PLAY_STORE.md`, 그래픽·스크린샷 `docs/store/`, 개인정보 처리방침 `web/privacy.html`
+  - 사용자가 개발자 계정 등록 중 (개인, 공개 이름 develofun, 연락처 dev.fun.55@gmail.com)
+  - 1.0.1+2: 숫자 7개일 때 좁은 휴대폰(폭 360)에서 입력 칸이 잘리던 문제 수정 (스토어 스크린샷 찍다가 발견)
 
 ## 데이터가 어디에 있나 (Hive, Map 저장)
 - `sessions` box: 모든 게임 기록. 공통 키 `profileId, gameId, startedAt, endedAt, correctCount, bestCorrectLevel, stars`
@@ -50,7 +53,7 @@
 
 ## 확인 방법
 ```bash
-flutter analyze && flutter test          # 80개
+flutter analyze && flutter test          # 82개
 tool/serve_web.sh                         # 빌드 + http://localhost:5560 (서비스 워커 없음)
 cd tool/e2e && npm run all                # 서버를 띄운 상태에서 화면 점검 9개
 ```

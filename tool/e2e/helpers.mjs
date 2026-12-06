@@ -8,14 +8,18 @@ export const DEFAULT_URL = 'http://localhost:5560';
 
 /**
  * @param {string} name 스크린샷 폴더 이름
- * @param {{ time?: Date }} [opts] time: 앱이 보는 현재 시각 고정 (날짜가 중요한 복습 테스트용)
+ * @param {{ time?: Date, viewport?: {width:number,height:number}, scale?: number, speechMs?: number }} [opts]
+ *   time: 앱이 보는 현재 시각 고정 (날짜가 중요한 복습 테스트용), viewport·scale: 화면 크기 (스토어 스크린샷용)
  */
 export async function launch(name, opts = {}, url = process.argv[2] ?? DEFAULT_URL) {
   const shotDir = join(dirname(fileURLToPath(import.meta.url)), 'screenshots', name);
   mkdirSync(shotDir, { recursive: true });
 
   const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: 800, height: 1000 } });
+  const page = await browser.newPage({
+    viewport: opts.viewport ?? { width: 800, height: 1000 },
+    deviceScaleFactor: opts.scale ?? 1,
+  });
 
   const errors = [];
   page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
