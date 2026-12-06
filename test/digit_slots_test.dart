@@ -20,7 +20,10 @@ void main() {
       ),
     );
     expect(tester.takeException(), isNull); // RenderFlex overflow 없음
-    expect(tester.getSize(find.byType(DigitSlots)).width, lessThanOrEqualTo(328));
+    expect(
+      tester.getSize(find.byType(DigitSlots)).width,
+      lessThanOrEqualTo(328),
+    );
   });
 
   testWidgets('넓은 화면에서는 칸 크기 그대로 (52)', (tester) async {

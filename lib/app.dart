@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'core/reminder.dart';
 import 'core/tts_service.dart';
 import 'data/repositories/profile_repository.dart';
 import 'features/course/course_screen.dart';
@@ -15,6 +16,7 @@ import 'features/parent/backup_screen.dart';
 import 'features/parent/parent_home_screen.dart';
 import 'features/parent/missions_log_screen.dart';
 import 'features/parent/profile_manage_screen.dart';
+import 'features/parent/reminder_screen.dart';
 import 'features/parent/settings_screen.dart';
 import 'features/parent/stats_screen.dart';
 import 'features/parent/words_screen.dart';
@@ -82,6 +84,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           GoRoute(path: 'words', builder: (_, _) => const WordsScreen()),
           GoRoute(path: 'stats', builder: (_, _) => const StatsScreen()),
           GoRoute(path: 'backup', builder: (_, _) => const BackupScreen()),
+          GoRoute(path: 'reminder', builder: (_, _) => const ReminderScreen()),
           GoRoute(
             path: 'missions',
             builder: (_, _) => const MissionsLogScreen(),
@@ -106,11 +109,44 @@ class _StopSpeechOnPop extends NavigatorObserver {
       _stop();
 }
 
-class MemoryPlaygroundApp extends ConsumerWidget {
+class MemoryPlaygroundApp extends ConsumerStatefulWidget {
   const MemoryPlaygroundApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<MemoryPlaygroundApp> createState() =>
+      _MemoryPlaygroundAppState();
+}
+
+class _MemoryPlaygroundAppState extends ConsumerState<MemoryPlaygroundApp>
+    with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    // 첫 실행이면 알림 허락을 묻고, 앞으로의 알림을 예약한다.
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final reminders = ref.read(reminderServiceProvider);
+      await reminders.askOnFirstRun();
+      await reminders.refresh();
+    });
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // 앱을 나갈 때 오늘 한 것까지 반영해 알림을 다시 예약한다.
+    if (state == AppLifecycleState.paused) {
+      ref.read(reminderServiceProvider).refresh();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final router = ref.watch(routerProvider);
     return MaterialApp.router(
       title: '기억력 놀이터',

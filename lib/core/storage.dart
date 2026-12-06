@@ -18,6 +18,9 @@ class SettingKeys {
   static const newWordsPerDay = 'newWordsPerDay';
   static const hiddenWords = 'hiddenWords';
   static const lastBackupAt = 'lastBackupAt';
+  static const reminderEnabled = 'reminderEnabled';
+  static const reminderMinutes = 'reminderMinutes';
+  static const reminderPermissionAsked = 'reminderPermissionAsked';
 }
 
 Future<void> initStorage() async {

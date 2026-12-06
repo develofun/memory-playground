@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/backup.dart';
+import '../../core/reminder.dart';
 import '../../data/repositories/profile_repository.dart';
 import '../../data/repositories/settings_repository.dart';
 import '../../data/repositories/sticker_repository.dart';
@@ -73,6 +74,7 @@ class _BackupScreenState extends ConsumerState<BackupScreen> {
       }
       if (!mounted || !await _confirm(data)) return;
       await BackupService.restore(data);
+      ref.read(reminderServiceProvider).refresh();
       ref.invalidate(profilesProvider);
       ref.invalidate(currentProfileIdProvider);
       ref.invalidate(wordsProvider);

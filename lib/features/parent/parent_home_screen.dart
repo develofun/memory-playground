@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/backup.dart';
+import '../../core/reminder.dart';
 import '../../shared/widgets/page_frame.dart';
 import 'backup_screen.dart';
 
@@ -70,6 +71,19 @@ class _ParentHomeScreenState extends State<ParentHomeScreen> {
               title: const Text('소리 설정'),
               subtitle: const Text('말하기 속도, 한국어·영어 음성 점검'),
               onTap: () => context.push('/parent/settings'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.notifications_outlined),
+              title: const Text('놀이 알림'),
+              subtitle: Text(
+                ReminderSettings.enabled
+                    ? '켜짐 · ${formatReminderTime(ReminderSettings.minutes)}'
+                    : '꺼짐',
+              ),
+              onTap: () async {
+                await context.push('/parent/reminder');
+                if (mounted) setState(() {});
+              },
             ),
             ListTile(
               leading: const Icon(Icons.cloud_upload_outlined),

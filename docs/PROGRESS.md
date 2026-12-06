@@ -43,6 +43,12 @@
   - 마지막 백업 후 7일(또는 백업한 적 없음) → 부모 메뉴 맨 위 안내 카드
   - 안드로이드 자동 백업: `res/xml/backup_rules.xml`, `data_extraction_rules.xml` (app_flutter/ 만). 실기기 확인은 아직
   - 앱 안에서 백업 파일 삭제는 넣지 않기로 함 (재설치 후엔 권한상 못 지움, 내 파일·드라이브에서 정리)
+- ✅ 1.2.0+4 놀이 알림 (로컬 알림, 서버 푸시 아님 — 인터넷 권한·데이터 수집 없이 유지)
+  - `lib/core/reminder.dart`: `planReminders()`가 앞으로 7일 알림 계산 → `flutter_local_notifications`로 예약 (inexact, 정확한 알람 권한 없음)
+  - 그날 모든 아이가 코스를 했으면 안 보냄 / 하면 연속이 이어지는 아이가 있으면 '연속 기록' 알림 / 아니면 '매일 놀이' 알림
+  - 다시 계산: 앱 시작, 앱 나갈 때(paused), 코스 완료, 설정 변경, 백업 불러오기
+  - 권한: 첫 실행 때 한 번 묻기 (POST_NOTIFICATIONS, RECEIVE_BOOT_COMPLETED). 부모 메뉴 > 놀이 알림: 켜기/끄기, 시간(기본 오후 7시)
+  - 웹은 '안드로이드 앱에서만' 안내. 실기기에서 알림 표시 확인은 아직
   - 패키지 추가 후 웹 빌드에 플러그인이 빠지면 `flutter clean` (오래된 web_plugin_registrant 캐시)
 
 ## 데이터가 어디에 있나 (Hive, Map 저장)

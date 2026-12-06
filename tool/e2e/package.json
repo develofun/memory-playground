@@ -7,7 +7,7 @@
     "digit": "node digit.mjs",
     "market": "node market.mjs",
     "instruction": "node instruction.mjs",
-    "all": "node smoke.mjs && node digit.mjs && node market.mjs && node instruction.mjs && node english.mjs && node course.mjs && node together.mjs && node tts-stop.mjs && node stats.mjs && node backup.mjs",
+    "all": "node smoke.mjs && node digit.mjs && node market.mjs && node instruction.mjs && node english.mjs && node course.mjs && node together.mjs && node tts-stop.mjs && node stats.mjs && node backup.mjs && node reminder.mjs",
     "english": "node english.mjs",
     "course": "node course.mjs",
     "together": "node together.mjs",

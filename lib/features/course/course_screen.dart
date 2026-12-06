@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../core/reminder.dart';
 import '../../core/rewards.dart';
 import '../../core/spaced_repetition.dart';
 import '../../core/tts_service.dart';
@@ -111,6 +112,7 @@ class _CourseScreenState extends ConsumerState<CourseScreen> {
     });
     final sticker = await _stickers.award(_profile.id, StickerSource.course);
     ref.read(rewardsVersionProvider.notifier).bump();
+    ref.read(reminderServiceProvider).refresh(); // 오늘 알림은 이제 안 보냄
     if (!mounted) return;
     setState(() {
       _sticker = sticker;
