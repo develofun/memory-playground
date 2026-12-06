@@ -17,6 +17,7 @@ class SettingKeys {
   static const speechRate = 'speechRate';
   static const newWordsPerDay = 'newWordsPerDay';
   static const hiddenWords = 'hiddenWords';
+  static const lastBackupAt = 'lastBackupAt';
 }
 
 Future<void> initStorage() async {

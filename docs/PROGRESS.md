@@ -36,7 +36,14 @@
 - ✅ 실기기 APK 설치 확인 (사용자). 앱 검사·출처 허용 경고가 번거로워 **Google Play 내부 테스트**로 가기로 함
 - ⏳ Google Play 내부 테스트: 안내서 `docs/PLAY_STORE.md`, 그래픽·스크린샷 `docs/store/`, 개인정보 처리방침 `web/privacy.html`
   - 사용자가 개발자 계정 등록 중 (개인, 공개 이름 develofun, 연락처 dev.fun.55@gmail.com)
-  - 1.0.1+2: 숫자 7개일 때 좁은 휴대폰(폭 360)에서 입력 칸이 잘리던 문제 수정 (스토어 스크린샷 찍다가 발견)
+  - 1.0.1+2: 숫자 7개일 때 좁은 휴대폰(폭 360)에서 입력 칸이 잘리던 문제 수정 (스토어 스크린샷 찍다가 발견) → GitHub Releases v1.0.1
+- ✅ 1.1.0+3 백업과 복원 (앱을 지워도 기록 유지)
+  - 부모 메뉴 > 백업과 복원: 백업 파일 만들기(`file_picker` 저장 창, 웹은 다운로드) / 불러오기(기록 통째로 교체, 확인 창)
+  - 파일: `기억력놀이터-백업-YYYY-MM-DD.json` (`lib/core/backup.dart`, 형식 app/format/exportedAt/boxes)
+  - 마지막 백업 후 7일(또는 백업한 적 없음) → 부모 메뉴 맨 위 안내 카드
+  - 안드로이드 자동 백업: `res/xml/backup_rules.xml`, `data_extraction_rules.xml` (app_flutter/ 만). 실기기 확인은 아직
+  - 앱 안에서 백업 파일 삭제는 넣지 않기로 함 (재설치 후엔 권한상 못 지움, 내 파일·드라이브에서 정리)
+  - 패키지 추가 후 웹 빌드에 플러그인이 빠지면 `flutter clean` (오래된 web_plugin_registrant 캐시)
 
 ## 데이터가 어디에 있나 (Hive, Map 저장)
 - `sessions` box: 모든 게임 기록. 공통 키 `profileId, gameId, startedAt, endedAt, correctCount, bestCorrectLevel, stars`
@@ -53,12 +60,16 @@
 
 ## 확인 방법
 ```bash
-flutter analyze && flutter test          # 82개
+flutter analyze && flutter test          # 94개
 tool/serve_web.sh                         # 빌드 + http://localhost:5560 (서비스 워커 없음)
-cd tool/e2e && npm run all                # 서버를 띄운 상태에서 화면 점검 9개
+cd tool/e2e && npm run all                # 서버를 띄운 상태에서 화면 점검 10개
 ```
 - e2e 팁: Flutter 접근성 트리를 켜고(`enableSemantics`) 버튼 이름표로 찾음. 음성은 speechSynthesis를 가로채 기록(`tts()`), `launch(name, { time, speechMs })`로 날짜 고정·말하는 시간 흉내.
 - 실패하면 `tool/e2e/screenshots/<이름>/FAILED.png`
 
 ## 남은 숙제 (실기기)
 - 안드로이드에서 한국어·영어 TTS 음성 확인, 단어 편집기 글자 지우기(실제 키보드) 확인
+
+## 나중에 할 것 (사용자 계획)
+- 해외 버전: 영어, 스페인어. 지금 당장은 아님. 화면 글자 외에 TTS 언어, 시장 물건 이름, 지시 문장 문법,
+  '영어 단어' 게임을 영어권 아이에게 무엇으로 바꿀지까지 정해야 함 → 시작할 때 문답으로 정하기
