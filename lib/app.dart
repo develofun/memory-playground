@@ -15,6 +15,7 @@ import 'features/parent/parent_home_screen.dart';
 import 'features/parent/missions_log_screen.dart';
 import 'features/parent/profile_manage_screen.dart';
 import 'features/parent/settings_screen.dart';
+import 'features/parent/stats_screen.dart';
 import 'features/parent/words_screen.dart';
 import 'features/profile/profile_select_screen.dart';
 import 'features/stickers/stickers_screen.dart';
@@ -78,6 +79,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(path: 'settings', builder: (_, _) => const SettingsScreen()),
           GoRoute(path: 'words', builder: (_, _) => const WordsScreen()),
+          GoRoute(path: 'stats', builder: (_, _) => const StatsScreen()),
           GoRoute(
             path: 'missions',
             builder: (_, _) => const MissionsLogScreen(),

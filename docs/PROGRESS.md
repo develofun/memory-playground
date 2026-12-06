@@ -13,23 +13,26 @@
 | 4 | 영어 단어 (간격 반복, 부모 단어 관리) | ✅ |
 | 5 | 오늘의 코스, 스티커북 | ✅ |
 | 6 | 함께하기: 번갈아 시장에 가면(협동·대결), 놀이 미션 카드 20장 | ✅ |
-| 7 | **부모 기록 화면** | ⏭️ 다음 차례 |
-| 8 | 배포 (서명 APK, GitHub Pages PWA) | 대기 |
+| 7 | 부모 기록 화면: 요약·게임별 그래프·정답률·자주 틀리는 단어·미션/함께하기 | ✅ |
+| 8 | **배포** (서명 APK, GitHub Pages PWA) | ⏭️ 다음 차례 |
 
 6단계 뒤에 고친 것: 뒤로 가기를 하면 음성이 바로 멈춤 (앱 전체 NavigatorObserver + 게임 나가기 확인 창 전에 중단, [계속하기]하면 듣기를 처음부터 다시).
 
-## 다음: 7단계 부모 기록 화면 (계획)
-- 부모 메뉴 > "기록 보기" (지금은 `lib/features/parent/parent_home_screen.dart`에서 '준비 중' 스낵바)
-- `fl_chart` 추가 예정. 내용 후보:
-  - 게임별 최고 레벨(`bestCorrectLevel`) 날짜별 추이, 정답률
-  - 연속 학습 일수 (`currentStreak`, `StickerRepository.courseDays`)
-  - 자주 틀리는 영어 단어 (`WordProgressRepository`의 wrongCount 등)
-  - 미션 완료 기록 (`MissionRepository.logFor`), 함께하기 기록 (gameId `together_market`)
-- 시작 전에 사용자와 문답으로 화면 구성을 정할 것 (지금까지 단계마다 그렇게 진행함)
+## 7단계에서 만든 것: 부모 기록 화면
+- 부모 메뉴 > 기록 보기 (`lib/features/parent/stats_screen.dart`, 집계는 `stats_logic.dart`)
+- 한 페이지 스크롤: 요약(코스 연속 일수, 기간 중 놀았던 날) → 숫자 거꾸로·시장에 가면·지시 따르기 그래프 → 영어 단어 → 미션·함께하기
+- 기간 7일/30일 전환, 아이가 둘 이상이면 위쪽 칩으로 전환
+- 그래프: 날짜별 그날 최고 단계(하루 여러 판이면 최고값), 정답률은 카드 오른쪽에 숫자로
+- 그래프는 `fl_chart` 대신 `CustomPainter`로 직접 그림 (패키지 추가가 권한 확인에서 막혔고, 꺾은선 하나라 충분)
+- 시장에 가면 기록에 `attempts`(성공+틀림)를 새로 저장. 이전 기록은 정답률 계산에서 빠짐
+
+## 다음: 8단계 배포
+- 서명 APK (키스토어는 커밋 금지), GitHub Pages PWA
+- 시작 전에 문답으로 정할 것
 
 ## 데이터가 어디에 있나 (Hive, Map 저장)
 - `sessions` box: 모든 게임 기록. 공통 키 `profileId, gameId, startedAt, endedAt, correctCount, bestCorrectLevel, stars`
-  - gameId: `digit_backward`, `market`, `instruction`, `english`, `course`(코스 완료 = 달력 도장), `mission`(missionId), `together_market`(mode, partner, winner, completed)
+  - gameId: `digit_backward`, `market`(attempts), `instruction`, `english`, `course`(코스 완료 = 달력 도장), `mission`(missionId), `together_market`(mode, partner, winner, completed)
 - `levels` box: `'<profileId>:<gameId>'` 난이도, `'<profileId>:mission_current'` 뽑아 둔 미션 카드
 - `stickers` box: 스티커 (source: course 1장/일, stars 3장/일, mission 3장/일)
 - `words`, `wordProgress`, `profiles`, `settings`
@@ -42,9 +45,9 @@
 
 ## 확인 방법
 ```bash
-flutter analyze && flutter test          # 70개
+flutter analyze && flutter test          # 80개
 tool/serve_web.sh                         # 빌드 + http://localhost:5560 (서비스 워커 없음)
-cd tool/e2e && npm run all                # 서버를 띄운 상태에서 화면 점검 8개
+cd tool/e2e && npm run all                # 서버를 띄운 상태에서 화면 점검 9개
 ```
 - e2e 팁: Flutter 접근성 트리를 켜고(`enableSemantics`) 버튼 이름표로 찾음. 음성은 speechSynthesis를 가로채 기록(`tts()`), `launch(name, { time, speechMs })`로 날짜 고정·말하는 시간 흉내.
 - 실패하면 `tool/e2e/screenshots/<이름>/FAILED.png`

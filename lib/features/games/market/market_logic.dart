@@ -109,6 +109,8 @@ class MarketSession {
     'endedAt': DateTime.now().toIso8601String(),
     'startLength': startLength,
     'correctCount': roundsCleared,
+    // 도전 횟수 = 성공 + 틀린 횟수 (부모 기록의 정답률용)
+    'attempts': roundsCleared + (lives - livesLeft),
     'bestCorrectLevel': best == 0 ? null : best,
     'stars': stars,
   };

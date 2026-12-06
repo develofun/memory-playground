@@ -8,10 +8,6 @@ class ParentHomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    void comingSoon() => ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(const SnackBar(content: Text('다음 단계에서 만들어요')));
-
     return Scaffold(
       appBar: AppBar(title: const Text('부모님 메뉴')),
       body: PageFrame(
@@ -33,8 +29,8 @@ class ParentHomeScreen extends StatelessWidget {
             ListTile(
               leading: const Icon(Icons.insights_outlined),
               title: const Text('기록 보기'),
-              subtitle: const Text('준비 중'),
-              onTap: comingSoon,
+              subtitle: const Text('게임별 기억력 그래프, 연속 일수, 자주 틀리는 단어'),
+              onTap: () => context.push('/parent/stats'),
             ),
             ListTile(
               leading: const Icon(Icons.translate),
