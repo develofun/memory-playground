@@ -49,6 +49,15 @@
   - 권한: 첫 실행 때 한 번 묻기 (POST_NOTIFICATIONS, RECEIVE_BOOT_COMPLETED). 부모 메뉴 > 놀이 알림: 켜기/끄기, 시간(기본 오후 7시)
   - 웹은 '안드로이드 앱에서만' 안내. 실기기 알림 표시 확인 완료
   - 패키지 추가 후 웹 빌드에 플러그인이 빠지면 `flutter clean` (오래된 web_plugin_registrant 캐시)
+- ✅ 1.3.0+5 웹 설치 안내 띠 (웹 전용, APK는 1.2.0 그대로)
+  - 메인 페이지 https://develofun.github.io/ (별도 저장소 develofun/develofun.github.io): 앱 카드 목록 + 기기별 설치 안내
+  - `web/index.html`: 휴대폰 브라우저에서 설치하지 않고 열었을 때만 위쪽에 띠. 홈 화면 앱으로 열면 안 보임
+    - 안드로이드: 크롬이 설치 가능을 알리면(beforeinstallprompt) [설치] 버튼, 아니면 '크롬 메뉴(⋮) → 앱 설치' 안내
+    - 아이폰·아이패드: '사파리 공유 → 홈 화면에 추가' 안내 (설치 안 하면 사파리가 7일 뒤 기록을 지울 수 있음)
+    - ✕로 닫으면 7일 동안 안 보임 (localStorage `installBarClosedAt`)
+  - 띠가 있으면 앱이 그 아래로 밀림: `web/flutter_bootstrap.js`에서 Flutter를 `#app` 상자(hostElement)에 띄움
+    - 상자 모드에서는 Flutter가 viewport 메타와 body 스타일을 넣지 않아서 `index.html`에 직접 넣음 (빠지면 휴대폰에서 앱이 컴퓨터 폭으로 작게 보임)
+  - `navigator.storage.persist()`로 저장 공간 유지 요청 (파이어폭스는 권한 창이 떠서 제외)
 
 ## 데이터가 어디에 있나 (Hive, Map 저장)
 - `sessions` box: 모든 게임 기록. 공통 키 `profileId, gameId, startedAt, endedAt, correctCount, bestCorrectLevel, stars`
@@ -67,7 +76,7 @@
 ```bash
 flutter analyze && flutter test          # 105개
 tool/serve_web.sh                         # 빌드 + http://localhost:5560 (서비스 워커 없음)
-cd tool/e2e && npm run all                # 서버를 띄운 상태에서 화면 점검 11개
+cd tool/e2e && npm run all                # 서버를 띄운 상태에서 화면 점검 12개 (설치 띠 포함)
 ```
 - e2e 팁: Flutter 접근성 트리를 켜고(`enableSemantics`) 버튼 이름표로 찾음. 음성은 speechSynthesis를 가로채 기록(`tts()`), `launch(name, { time, speechMs })`로 날짜 고정·말하는 시간 흉내.
 - 실패하면 `tool/e2e/screenshots/<이름>/FAILED.png`

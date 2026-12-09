@@ -17,6 +17,8 @@
   <base href="$FLUTTER_BASE_HREF">
 
   <meta charset="UTF-8">
+  <!-- 앱을 #app 상자 안에 띄우면 Flutter가 viewport를 넣어 주지 않아서 직접 넣는다 (화면 전체 모드와 같은 값) -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="description" content="초등 저학년 기억력 놀이터">
 
@@ -46,6 +48,36 @@
     }
     #loading p { font-size: 20px; margin: 0; }
     @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* 설치 안내 띠가 있으면 앱(#app)이 그만큼 아래로 밀린다 */
+    /* 화면 전체 모드에서 Flutter가 body에 해 주던 것: 당겨서 새로고침·튀는 스크롤·글자 선택 막기 */
+    html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
+    body {
+      position: fixed; inset: 0; display: flex; flex-direction: column; background: #FFF8F3;
+      user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+    }
+    #app { position: relative; flex: 1; min-height: 0; }
+
+    /* 휴대폰 브라우저에서 설치하지 않고 열었을 때만 보이는 설치 안내 띠 */
+    #install-bar {
+      display: flex; align-items: center; gap: 10px; flex: none;
+      padding: 8px 6px 8px 14px;
+      background: #FFEBDD; border-bottom: 1px solid #F3DCCB;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      font-size: 15px; line-height: 1.45; color: #3B2414; word-break: keep-all;
+    }
+    #install-bar[hidden] { display: none; }
+    #install-bar .msg { flex: 1; margin: 0; }
+    #install-bar .ico { display: inline-block; width: 18px; height: 18px; vertical-align: -3px; }
+    #install-bar button {
+      font: inherit; border: 0; cursor: pointer; min-height: 44px; flex: none;
+    }
+    #install-bar .install {
+      background: #FF8A3D; color: #fff; font-weight: 700; border-radius: 12px; padding: 0 16px;
+    }
+    #install-bar .close {
+      background: none; color: #7A5A44; font-size: 22px; min-width: 44px; border-radius: 12px;
+    }
   </style>
 </head>
 <body>
@@ -60,6 +92,79 @@
       el.style.opacity = '0';
       setTimeout(function () { el.remove(); }, 300);
     });
+  </script>
+  <div id="install-bar" role="region" aria-label="설치 안내" hidden>
+    <p class="msg"></p>
+    <button type="button" class="install" hidden>설치</button>
+    <button type="button" class="close" aria-label="설치 안내 닫기">✕</button>
+  </div>
+  <!-- Flutter 앱은 이 상자 안에 그려진다 (flutter_bootstrap.js의 hostElement) -->
+  <div id="app"></div>
+  <script>
+    (function () {
+      var CLOSED_KEY = 'installBarClosedAt';
+      var HIDE_DAYS = 7;
+      var ua = navigator.userAgent;
+      var ios = /iPhone|iPad|iPod/.test(ua) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); // iPadOS
+      var android = /Android/.test(ua);
+      var installed = window.matchMedia('(display-mode: standalone)').matches ||
+        navigator.standalone === true;
+
+      // 기록(IndexedDB)을 브라우저가 공간 정리로 지우지 않도록 요청.
+      // 파이어폭스는 권한 창을 띄우므로 묻지 않는다.
+      if (navigator.storage && navigator.storage.persist && !/Firefox\//.test(ua)) {
+        navigator.storage.persisted().then(function (p) {
+          if (!p) return navigator.storage.persist();
+        }).catch(function () {});
+      }
+
+      var bar = document.getElementById('install-bar');
+      var msg = bar.querySelector('.msg');
+      var installBtn = bar.querySelector('.install');
+      var deferred = null;
+
+      function closedRecently() {
+        try {
+          var t = Number(localStorage.getItem(CLOSED_KEY));
+          return t > 0 && Date.now() - t < HIDE_DAYS * 24 * 60 * 60 * 1000;
+        } catch (e) { return false; }
+      }
+      function hide() { bar.hidden = true; }
+
+      bar.querySelector('.close').addEventListener('click', function () {
+        try { localStorage.setItem(CLOSED_KEY, String(Date.now())); } catch (e) {}
+        hide();
+      });
+
+      if (installed || !(ios || android) || closedRecently()) return;
+
+      if (ios) {
+        msg.innerHTML = '홈 화면에 추가해야 기록이 안전해요. 사파리 공유 ' +
+          '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#007AFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="공유 버튼"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg>' +
+          ' → <b>홈 화면에 추가</b>';
+      } else {
+        msg.innerHTML = '홈 화면에 설치하면 바로 열고, 인터넷 없이도 놀 수 있어요. ' +
+          '<span class="fallback">크롬 메뉴(⋮) → <b>앱 설치</b></span>';
+        window.addEventListener('beforeinstallprompt', function (e) {
+          e.preventDefault();
+          deferred = e;
+          var fb = msg.querySelector('.fallback');
+          if (fb) fb.remove();
+          installBtn.hidden = false;
+        });
+        installBtn.addEventListener('click', function () {
+          if (!deferred) return;
+          deferred.prompt();
+          deferred.userChoice.then(function (r) {
+            if (r && r.outcome === 'accepted') hide();
+          });
+          deferred = null;
+        });
+        window.addEventListener('appinstalled', hide);
+      }
+      bar.hidden = false;
+    })();
   </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
