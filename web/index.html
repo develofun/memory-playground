@@ -142,13 +142,28 @@
 
       if (installed || !(ios || android) || closedRecently()) return;
 
-      if (ios) {
-        msg.innerHTML = '홈 화면에 추가해야 기록이 안전해요. 사파리 공유 ' +
-          '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#007AFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="공유 버튼"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg>' +
-          ' → <b>홈 화면에 추가</b>';
+      // 카카오톡·네이버 같은 앱 안의 브라우저: 설치할 수 없으니 브라우저로 열라고 안내
+      var inApp = /KAKAOTALK|NAVER\(inapp|DaumApps|Instagram|FBAN|FBAV|Line\/|BAND\//.test(ua);
+      var shareIcon = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#007AFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="공유 버튼"><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg>';
+
+      if (inApp) {
+        msg.innerHTML = '이 앱 안에서는 설치할 수 없어요. 메뉴에서 <b>다른 브라우저로 열기</b>를 눌러 ' +
+          (ios ? '사파리' : '크롬') + '에서 열어 주세요.';
+      } else if (ios) {
+        // 아이폰 크롬·파이어폭스·엣지도 공유 버튼으로 홈 화면에 추가할 수 있다
+        var iosSafari = !/CriOS|FxiOS|EdgiOS|OPiOS|Whale/.test(ua);
+        msg.innerHTML = '홈 화면에 추가해야 기록이 안전해요. ' + (iosSafari ? '사파리 ' : '') + '공유 ' +
+          shareIcon + ' → <b>홈 화면에 추가</b>';
       } else {
+        // 브라우저가 설치 가능을 알리기 전(또는 끝내 안 알릴 때) 보여 주는 메뉴 안내
+        var samsung = /SamsungBrowser\//.test(ua);
+        var chrome = /Chrome\/[\d.]+ Mobile/.test(ua) &&
+          !/SamsungBrowser|EdgA|OPR|Whale|YaBrowser|Firefox|; wv\)/.test(ua);
+        var menuGuide = samsung ? '아래 메뉴(⋮) → 현재 페이지 추가 → <b>웹 앱으로 설치</b>'
+          : chrome ? '크롬 메뉴(⋮) → <b>앱 설치</b>'
+          : '브라우저 메뉴 → <b>앱 설치</b> 또는 <b>홈 화면에 추가</b>';
         msg.innerHTML = '홈 화면에 설치하면 바로 열고, 인터넷 없이도 놀 수 있어요. ' +
-          '<span class="fallback">크롬 메뉴(⋮) → <b>앱 설치</b></span>';
+          '<span class="fallback">' + menuGuide + '</span>';
         window.addEventListener('beforeinstallprompt', function (e) {
           e.preventDefault();
           deferred = e;

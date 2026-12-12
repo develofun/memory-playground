@@ -111,6 +111,32 @@ try {
     await ctx.close();
   }
 
+  // 2-1) 브라우저별 안내 문구 (설치 신호가 오기 전)
+  {
+    const A = ANDROID.userAgent, I = IPHONE.userAgent;
+    const cases = [
+      ['삼성 인터넷', ANDROID, A.replace(/Chrome\/([\d.]+) Mobile/, 'SamsungBrowser/31.0 Chrome/$1 Mobile'),
+        '현재 페이지 추가 → 웹 앱으로 설치', 'samsung'],
+      ['안드로이드 파이어폭스', ANDROID, 'Mozilla/5.0 (Android 14; Mobile; rv:133.0) Gecko/133.0 Firefox/133.0',
+        '브라우저 메뉴 → 앱 설치 또는 홈 화면에 추가', 'firefox'],
+      ['안드로이드 엣지', ANDROID, A + ' EdgA/131.0.0.0', '브라우저 메뉴 → 앱 설치 또는 홈 화면에 추가', 'edge'],
+      ['안드로이드 카카오톡', ANDROID, A + ' KAKAOTALK/10.9.0', '크롬에서 열어 주세요', 'kakao-android'],
+      ['아이폰 카카오톡', IPHONE, I + ' KAKAOTALK 10.9.0', '사파리에서 열어 주세요', 'kakao-iphone'],
+      ['아이폰 네이버 앱', IPHONE, I + ' NAVER(inapp; search; 2000; 12.0.0)', '사파리에서 열어 주세요', 'naver-iphone'],
+    ];
+    for (const [name, device, userAgent, text, label] of cases) {
+      const { ctx, page } = await open({ ...device, userAgent });
+      assert(await page.getByText(text).isVisible(), `${name}: "${text}"`);
+      assert(!(await page.getByText('크롬 메뉴(⋮) →').isVisible()), `${name}: 크롬 메뉴 안내 없음`);
+      await shot(page, label);
+      await ctx.close();
+    }
+    const { ctx, page } = await open({ ...IPHONE, userAgent: I.replace('Version/', 'CriOS/131.0 Version/') });
+    const t = await page.locator('#install-bar .msg').textContent();
+    assert(t.includes('홈 화면에 추가') && !t.includes('사파리'), '아이폰 크롬: 공유 → 홈 화면에 추가 ("사파리" 없음)');
+    await ctx.close();
+  }
+
   // 3) 닫기: 닫으면 다시 열어도 안 보임, 7일 지나면 다시 보임
   {
     const { ctx, page } = await open(ANDROID);
