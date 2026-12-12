@@ -20,12 +20,14 @@ delete IPHONE.defaultBrowserType;
 const DESKTOP = { viewport: { width: 1000, height: 800 } };
 
 /** 기기를 흉내 내서 앱을 연다. standalone: 홈 화면에서 연 것처럼. */
-async function open(device, { standalone = false, closedDaysAgo = null } = {}) {
+async function open(device, { standalone = false, closedDaysAgo = null, platform = null } = {}) {
   const ctx = await browser.newContext(device);
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
   page.on('console', (m) => m.type() === 'error' && errors.push(`console: ${m.text()}`));
-  await page.addInitScript(({ standalone, closedDaysAgo }) => {
+  await page.addInitScript(({ standalone, closedDaysAgo, platform }) => {
+    // 실제 휴대폰의 navigator.platform (Flutter는 이 값으로 휴대폰인지 판단한다)
+    if (platform) Object.defineProperty(Navigator.prototype, 'platform', { get: () => platform });
     // 저장 공간 유지 요청을 기록
     window.__persist = 0;
     if (navigator.storage) {
@@ -41,7 +43,7 @@ async function open(device, { standalone = false, closedDaysAgo = null } = {}) {
     if (closedDaysAgo !== null) {
       localStorage.setItem('installBarClosedAt', String(Date.now() - closedDaysAgo * 86400000));
     }
-  }, { standalone, closedDaysAgo });
+  }, { standalone, closedDaysAgo, platform });
   await page.goto(url);
   // 첫 화면이 그려질 때까지 (로딩 화면이 사라짐)
   await page.waitForFunction(() => !document.getElementById('loading'), null, { timeout: 30000 });
@@ -125,6 +127,24 @@ try {
     const eight = await open(ANDROID, { closedDaysAgo: 8 });
     assert(await barShown(eight.page), '닫은 지 8일: 다시 보임');
     await eight.ctx.close();
+  }
+
+  // 3-1) 실제 안드로이드처럼 (Flutter가 화면 전체에 투명한 접근성 요소를 깖): 띠 버튼이 터치를 받음
+  {
+    const { ctx, page } = await open(ANDROID, { platform: 'Linux armv81' });
+    const cover = await page.evaluate(() => {
+      const el = document.querySelector('flt-semantics-placeholder');
+      return el ? el.getBoundingClientRect().height : 0;
+    });
+    assert(cover > 300, '휴대폰 흉내: Flutter 접근성 요소가 화면 전체를 덮음 (실제 기기와 같은 상황)');
+    const hit = await page.evaluate(() => {
+      const r = document.querySelector('#install-bar .close').getBoundingClientRect();
+      return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)?.className;
+    });
+    assert(hit === 'close', '휴대폰: ✕ 자리 맨 위가 ✕ 버튼');
+    await page.locator('#install-bar .close').tap({ timeout: 3000 });
+    assert(!(await barShown(page)), '휴대폰: ✕ 터치 → 띠 닫힘');
+    await ctx.close();
   }
 
   // 4) 아이폰: 공유 → 홈 화면에 추가 안내, [설치] 버튼 없음

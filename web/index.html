@@ -59,7 +59,10 @@
     #app { position: relative; flex: 1; min-height: 0; }
 
     /* 휴대폰 브라우저에서 설치하지 않고 열었을 때만 보이는 설치 안내 띠 */
+    /* z-index: 휴대폰에서 Flutter가 body에 화면 전체 크기의 투명한 접근성 요소(flt-semantics-placeholder)를
+       넣어서, 띠가 그 아래에 있으면 버튼 터치를 그 요소가 가져간다 */
     #install-bar {
+      position: relative; z-index: 1;
       display: flex; align-items: center; gap: 10px; flex: none;
       padding: 8px 6px 8px 14px;
       background: #FFEBDD; border-bottom: 1px solid #F3DCCB;
