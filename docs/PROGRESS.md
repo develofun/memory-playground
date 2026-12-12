@@ -58,6 +58,12 @@
   - 띠가 있으면 앱이 그 아래로 밀림: `web/flutter_bootstrap.js`에서 Flutter를 `#app` 상자(hostElement)에 띄움
     - 상자 모드에서는 Flutter가 viewport 메타와 body 스타일을 넣지 않아서 `index.html`에 직접 넣음 (빠지면 휴대폰에서 앱이 컴퓨터 폭으로 작게 보임)
   - `navigator.storage.persist()`로 저장 공간 유지 요청 (파이어폭스는 권한 창이 떠서 제외)
+  - 띠에 `z-index`: 휴대폰에서는 Flutter가 body에 화면 전체 크기의 투명한 접근성 요소(`flt-semantics-placeholder`)를 넣어 띠 버튼 터치를 가져감
+    - PC 흉내에서는 이 요소가 작게 만들어져 안 보임 → e2e는 `navigator.platform`을 `Linux armv81`(갤럭시 실제 값)로 바꿔 재현
+  - 설치 신호가 오기 전 메뉴 안내는 브라우저별: 크롬 / 삼성 인터넷(현재 페이지 추가 → 웹 앱으로 설치) / 그 밖의 브라우저(일반 문구)
+    - 카카오톡·네이버 앱 등 앱 안 브라우저는 설치가 안 되므로 '다른 브라우저로 열기' 안내
+    - 아이폰 사파리가 아닌 브라우저는 '사파리' 없이 공유 → 홈 화면에 추가
+  - 시크릿 창에서는 브라우저가 설치를 막아서 [설치] 버튼이 안 뜸 (정상)
 
 ## 데이터가 어디에 있나 (Hive, Map 저장)
 - `sessions` box: 모든 게임 기록. 공통 키 `profileId, gameId, startedAt, endedAt, correctCount, bestCorrectLevel, stars`
@@ -85,4 +91,6 @@ cd tool/e2e && npm run all                # 서버를 띄운 상태에서 화면
 - 안드로이드에서 한국어·영어 TTS 음성 확인, 단어 편집기 글자 지우기(실제 키보드) 확인
 - ✅ 1.2.0 실기기 확인 (2026-12-06): 놀이 알림 표시, 백업 파일 저장·불러오기 정상
 - 안드로이드 자동 백업(재설치 시 자동 복원)은 아직 확인 안 함
-- 1.3.0 설치 안내 띠: 안드로이드 크롬에서 [설치] 버튼으로 실제 설치, 아이폰 사파리에서 띠 표시·홈 화면 추가 후 띠 사라짐 (e2e는 가짜 설치 이벤트로만 확인)
+- ✅ 1.3.0 설치 안내 띠 (2026-12-12, 갤럭시): 크롬 [설치]로 실제 설치, 삼성 인터넷 띠 표시
+- 아이폰 사파리에서 띠 표시·홈 화면 추가 후 띠 사라짐은 아직
+- 실기기 확인 팁: USB 디버깅 → `adb forward tcp:9222 localabstract:chrome_devtools_remote`(크롬), `Terrace_devtools_remote`(삼성 인터넷) → Playwright `connectOverCDP`
